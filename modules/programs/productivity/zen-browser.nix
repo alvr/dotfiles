@@ -82,6 +82,10 @@ in
           "identity.fxaccounts.enabled" = false;
           "signon.rememberSignons" = false;
 
+          # Don't ask for confirmation when closing a window.
+          "browser.tabs.warnOnClose" = false;
+          "browser.warnOnQuit" = false;
+
           # Memory saver equivalent. Background tabs under low memory, after 10 minutes.
           "browser.tabs.unloadOnLowMemory" = true;
           "browser.tabs.min_inactive_duration_before_unload" = 600000;

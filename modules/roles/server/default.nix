@@ -22,6 +22,8 @@
           cli
         ];
 
+        dot.host.role = "server";
+
         assertions = [
           {
             assertion = config.dot.host.network.domain != null;

@@ -1,6 +1,7 @@
 {
   inputs,
   lib,
+  self,
   ...
 }:
 let
@@ -48,7 +49,7 @@ in
 
         systemd.user.startServices = "sd-switch";
 
-        xdg.mimeApps.enable = true;
+        xdg.mimeApps.enable = lib.mkIf (self.lib.isDesktop config) true;
 
         home = {
           username = config.dot.host.user.alias;

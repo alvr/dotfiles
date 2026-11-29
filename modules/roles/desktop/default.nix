@@ -37,6 +37,8 @@ in
 
       environment.systemPackages = [ pkgs.wl-clipboard ];
 
+      dot.host.role = "desktop";
+
       users.users.${config.dot.host.user.alias}.extraGroups = [
         "audio"
         "camera"

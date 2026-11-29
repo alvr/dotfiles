@@ -16,11 +16,13 @@
         ];
 
         extensions = [
+          "git-firefly"
           "just"
           "matte-black"
           "nix"
           "npm-package-json-checker"
           "oxc"
+          "toml"
           "wakatime"
         ];
 

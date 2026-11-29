@@ -12,9 +12,9 @@
       mkSign = value: lib.mkIf (signingKey != null) value;
     in
     {
-      home.packages = with pkgs; [
-        gitbutler
-        sourcegit
+      home.packages = lib.optionals (self.lib.isDesktop config) [
+        pkgs.gitbutler
+        pkgs.sourcegit
       ];
 
       sops.secrets."git-tokens/git-alvr-dev" = {

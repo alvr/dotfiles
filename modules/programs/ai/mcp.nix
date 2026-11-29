@@ -30,7 +30,6 @@
           nixos.command = lib.getExe pkgs.mcp-nixos;
           context7 = {
             command = lib.getExe pkgs.context7-mcp;
-            args = [ "stdio" ];
             env.CONTEXT7_API_KEY.file = config.sops.secrets."mcp-token/context7".path;
           };
 

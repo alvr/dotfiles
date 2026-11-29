@@ -37,6 +37,18 @@ let
       default = "x86_64-linux";
     };
 
+    role = lib.mkOption {
+      type = lib.types.enum [
+        "desktop"
+        "server"
+      ];
+      description = ''
+        The role module the host imports. Set by the role modules themselves
+        (nixos.desktop / nixos.server), so modules shared between roles can
+        gate role-specific configuration with `config.dot.host.role`.
+      '';
+    };
+
     network = lib.mkOption {
       type = lib.types.submodule {
         options = {
