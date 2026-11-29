@@ -46,11 +46,18 @@
             Banner = {
               start = [
                 "bar"
-                "launcher"
+                "vicinae-launcher"
                 "wallpaper"
                 "workspaces"
               ];
             };
+          };
+
+          widget.vicinae-launcher = {
+            type = "custom_button";
+            glyph = "search";
+            tooltip = "Launcher (Vicinae)";
+            actions.left = "exec vicinae toggle";
           };
 
           calendar = {

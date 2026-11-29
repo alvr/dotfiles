@@ -26,7 +26,7 @@ in
 
     programs.zen-browser = {
       enable = true;
-      setAsDefaultBrowser = true;
+      setAsDefaultBrowser = false;
 
       release = zenFirefoxVersion;
       languagePacks = [ "es-ES" ];
@@ -81,6 +81,10 @@ in
           # Accounts/passwords (also enforced by policy above).
           "identity.fxaccounts.enabled" = false;
           "signon.rememberSignons" = false;
+
+          # Memory saver equivalent. Background tabs under low memory, after 10 minutes.
+          "browser.tabs.unloadOnLowMemory" = true;
+          "browser.tabs.min_inactive_duration_before_unload" = 600000;
         };
 
         search = {

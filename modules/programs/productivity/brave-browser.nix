@@ -22,6 +22,11 @@
 
         RestoreOnStartup = 1;
 
+        # Memory saver (balanced) + energy saver.
+        HighEfficiencyModeEnabled = true;
+        MemorySaverModeSavings = 1;
+        BatterySaverModeAvailability = 1;
+
         DefaultSearchProviderEnabled = true;
         DefaultSearchProviderName = "DuckDuckGo";
         DefaultSearchProviderKeyword = "duckduckgo.com";
@@ -60,8 +65,6 @@
       # don't install a second copy from Home Manager's nixpkgs.
       package = null;
 
-      # Plain IDs use the Chrome Web Store update URL by default. Home Manager
-      # writes these to the user's External Extensions directory.
       extensions = [
         "lppmekppnliemjclknbagdhoocikieoi" # 7TV
         "dnhpnfgdlenaccegplpojghhmaamnnfp" # Augmented Steam
@@ -74,6 +77,15 @@
         "jinjaccalgkegednnccohejagnlnfdag" # Violentmonkey
         "hhinaapppaileiechjoiifaancjggfjm" # Web Scrobbler
       ];
+    };
+
+    xdg.mimeApps.defaultApplications = {
+      "text/html" = "brave-origin.desktop";
+      "application/xhtml+xml" = "brave-origin.desktop";
+      "x-scheme-handler/http" = "brave-origin.desktop";
+      "x-scheme-handler/https" = "brave-origin.desktop";
+      "x-scheme-handler/about" = "brave-origin.desktop";
+      "x-scheme-handler/unknown" = "brave-origin.desktop";
     };
   };
 }

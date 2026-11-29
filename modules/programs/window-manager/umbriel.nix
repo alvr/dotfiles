@@ -23,6 +23,7 @@
       let
         fileManager = lib.getExe config.programs.luciole.package;
         terminal = lib.getExe pkgs.ghostty;
+        vicinae = lib.getExe config.programs.vicinae.package;
         audioSinkCycle = lib.getExe pkgs.audio-sink-cycle;
       in
       {
@@ -39,6 +40,8 @@
                 theme = osConfig.stylix.cursor.name;
                 size = osConfig.stylix.cursor.size;
               };
+
+              focus.follows_mouse = "sloppy";
 
               mouse = {
                 accel_profile = "flat";
@@ -144,6 +147,7 @@
                 match.app_id = [
                   "^[Ss]potify$"
                   "^com.spotify.Client$"
+                  "^spotifast$"
                 ];
                 default_output = "HDMI-A-1";
                 default_workspace = "Music";
@@ -185,7 +189,7 @@
               "Mod+E" = "spawn ${fileManager}";
               "Mod+S" = "spawn noctalia msg panel-toggle control-center";
               "Mod+Comma" = "spawn noctalia msg settings-toggle";
-              "Mod+Space" = "spawn noctalia msg panel-toggle launcher";
+              "Mod+Space" = "spawn ${vicinae} toggle";
               "Alt+Tab" = "spawn noctalia msg window-switcher hold";
 
               # Screenshots
