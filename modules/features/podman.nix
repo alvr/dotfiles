@@ -6,7 +6,15 @@
 
       podman = {
         enable = true;
-        autoPrune.enable = true;
+        autoPrune = {
+          enable = true;
+          dates = "daily";
+          flags = [
+            "--all"
+            "--filter"
+            "until=720h"
+          ];
+        };
         defaultNetwork.settings.dns_enabled = true;
         dockerCompat = true;
       };

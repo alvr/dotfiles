@@ -96,6 +96,7 @@
               runner.labels = [
                 "alpine-latest:docker://node:lts-alpine"
                 "ubuntu-latest:docker://node:lts-trixie"
+                "nix-latest:docker://ghcr.io/joschi/forgejo-nix:latest"
               ];
 
               server.connections.default = {
@@ -112,6 +113,7 @@
       dot.services = {
         cloudflared.subdomains = [ subdomain ];
         postgresql.databases = [ "forgejo" ];
+        restic.exclude = [ "/nix/persist/var/lib/private/forgejo-runner" ];
         nginx.hosts = [
           {
             inherit subdomain port;
@@ -130,6 +132,7 @@
           group = "forgejo";
           mode = "u=rwx,g=,o=";
         }
+        "/var/lib/private/forgejo-runner"
       ];
 
       sops.secrets = {
@@ -163,5 +166,17 @@
         "d /data/forgejo/lfs 0700 forgejo forgejo -"
         "d /data/forgejo/repositories 0700 forgejo forgejo -"
       ];
+
+      # The runner's built-in cache service (used by actions/cache) has no TTL,
+      # so drop cache archives that have not been written for 30 days. The path
+      # is the real one behind the DynamicUser symlink (see persistence above).
+      systemd.services.forgejo-runner-cache-prune = {
+        description = "Prune Forgejo runner caches older than 30 days";
+        startAt = "daily";
+        serviceConfig.Type = "oneshot";
+        script = ''
+          ${pkgs.findutils}/bin/find /var/lib/private/forgejo-runner/docker/.cache/actcache -mindepth 1 -mtime +30 -delete 2>/dev/null || true
+        '';
+      };
     };
 }
