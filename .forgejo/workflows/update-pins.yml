@@ -33,11 +33,13 @@ jobs:
           git config --global commit.gpgsign true
 
       - name: Refresh tack resolver
+        env:
+          GITHUB_TOKEN: ${{ secrets.GH_TOKEN }}
         run: nix run nixpkgs#tack -- init --resolver
 
       - name: Update pins
         env:
-          GH_TOKEN: ${{ secrets.GH_TOKEN }}
+          GITHUB_TOKEN: ${{ secrets.GH_TOKEN }}
         run: nix run nixpkgs#tack -- update
 
       - name: Run flake check

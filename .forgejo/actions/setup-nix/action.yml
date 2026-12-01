@@ -53,12 +53,12 @@ runs:
     - name: Configure Nix
       shell: bash
       env:
-        GH_TOKEN: ${{ inputs.github-access-token }}
+        GITHUB_TOKEN: ${{ inputs.github-access-token }}
       run: |
         echo "/nix/var/nix/profiles/default/bin" >> "$GITHUB_PATH"
         {
           echo 'NIX_CONFIG<<EOF'
-          echo "access-tokens = github.com=${GH_TOKEN}"
+          echo "access-tokens = github.com=${GITHUB_TOKEN}"
           echo "sandbox = false"
           echo "experimental-features = nix-command flakes"
           echo "tarball-ttl = 2592000"

@@ -10,9 +10,9 @@
       tackWithToken = pkgs.writeShellScriptBin "tack" ''
         set +x
 
-        GH_TOKEN="$(${lib.getExe pkgs.sops} -d --extract '["tokens"]["github"]' \
+        GITHUB_TOKEN="$(${lib.getExe pkgs.sops} -d --extract '["tokens"]["github"]' \
           "$PRJ_ROOT/secrets/users/${currentUser}/tokens.yaml")" || exit 1
-        export GH_TOKEN
+        export GITHUB_TOKEN
         exec ${lib.getExe pkgs.tack} "$@"
       '';
     in

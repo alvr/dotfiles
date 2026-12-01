@@ -94,6 +94,7 @@ group = "shared"
 url = "github:nix-community/autofirma-nix"
 group = "desktop"
 exclude_follow = ["nixpkgs"]
+frozen = "79ab0e4832410c09d5f22fd5a0788a93c80bf042"
 
 [inputs.betterbird]
 url = "github:TheAnachronism/betterbird-nix"
