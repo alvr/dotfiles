@@ -33,7 +33,7 @@ Files to create under `modules/hosts/nixos/<host>/`:
 
 Server-role assertions require: a `network.domain`, at least one `user.sshKeys` entry, and a static IPv4 on wifi or a named interface.
 
-**Commit or `git add` new module files before evaluating** — the main flake only sees tracked files (the `secrets` input is `path:./secrets` and `flake = false`, so its untracked files are visible, but `self` is not).
+**Commit or `git add` new module files before evaluating** — the main flake only sees tracked files (`secrets`, `packages` and `wallpapers` are tack `path:` pins, so their untracked files are visible, but `self` is not).
 
 ## 2. Age keys and `.sops.yaml`
 

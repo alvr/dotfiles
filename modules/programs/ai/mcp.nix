@@ -9,13 +9,13 @@
     }:
     {
       sops.secrets = {
-        "mcp-token/context7" = {
-          sopsFile = "${inputs.secrets}/users/${config.dot.host.user.alias}/mcps.yaml";
+        "tokens/context7" = {
+          sopsFile = "${inputs.secrets}/users/${config.dot.host.user.alias}/tokens.yaml";
           mode = "0400";
         };
 
-        "mcp-token/github" = {
-          sopsFile = "${inputs.secrets}/users/${config.dot.host.user.alias}/mcps.yaml";
+        "tokens/github" = {
+          sopsFile = "${inputs.secrets}/users/${config.dot.host.user.alias}/tokens.yaml";
           mode = "0400";
         };
       };
@@ -30,7 +30,7 @@
           nixos.command = lib.getExe pkgs.mcp-nixos;
           context7 = {
             command = lib.getExe pkgs.context7-mcp;
-            env.CONTEXT7_API_KEY.file = config.sops.secrets."mcp-token/context7".path;
+            env.CONTEXT7_API_KEY.file = config.sops.secrets."tokens/context7".path;
           };
 
           # Repositories
@@ -38,7 +38,7 @@
           github = {
             command = lib.getExe pkgs.github-mcp-server;
             args = [ "stdio" ];
-            env.GITHUB_PERSONAL_ACCESS_TOKEN.file = config.sops.secrets."mcp-token/github".path;
+            env.GITHUB_PERSONAL_ACCESS_TOKEN.file = config.sops.secrets."tokens/github".path;
           };
 
           # Local files

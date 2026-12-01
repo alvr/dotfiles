@@ -7,6 +7,7 @@ Declarative NixOS and Home Manager configuration for my machines, built as a sin
 
 ## What's inside
 
+- **tack pins** — `.tack/pins.toml` declares the inputs and `.tack/pins.lock.json` locks them; there is no `flake.lock`. `tack look`/`update`/`dedup` replace `nix flake update`, and the whole input set follows one nixpkgs unless a pin opts out.
 - **Flake-parts + import-tree** — discovers the flake modules under `modules/`; these declare reusable `flake.modules.<class>.<name>` definitions, concrete host outputs, libraries, and per-system tools. Discovery registers modules; explicit imports decide which run on a host.
 - **One file per concept** — related `flake.modules.nixos.*`, `darwin.*`, and `homeManager.*` fragments live together where applicable, keeping system and user configuration aligned without requiring every concept to support all three classes.
 - **Roles** — `desktop` and `server` bundle the baseline modules, features, and programs a machine archetype needs.
@@ -18,7 +19,7 @@ Declarative NixOS and Home Manager configuration for my machines, built as a sin
 ## Architecture & Topology
 
 ```
-flake.nix (inputs + flake-parts)
+flake.nix (tack pins + flake-parts)
   └── import-tree ./modules
         ├── modules/hosts/options.nix   ──► defines options.dot.host.{name,system,network,state,user}
         ├── modules/base/               ──► flake.modules.{nixos,darwin,homeManager}.base
@@ -40,7 +41,7 @@ The flake exposes per-system tooling for `aarch64-darwin`, `aarch64-linux`, and 
 
 | Layer | Path | Responsibility & Wiring |
 | --- | --- | --- |
-| **Entrypoint** | `flake.nix`, `modules/flake-parts.nix`, `modules/flake-options.nix` | Declares flake inputs and invokes `flake-parts.lib.mkFlake` with `inputs.import-tree ./modules` so every module file is discovered automatically without manual import lists. |
+| **Entrypoint** | `flake.nix`, `.tack/`, `modules/flake-parts.nix`, `modules/flake-options.nix` | Loads the pinned inputs from `.tack` (`import ./.tack`) and invokes `flake-parts.lib.mkFlake` with `inputs.import-tree ./modules` so every module file is discovered automatically without manual import lists. |
 | **Host Schema (`dot.host`)** | `modules/hosts/options.nix` | Exposes `options.dot.host` (`name`, `system`, `network`, `state`, `user`) across `nixos.base`, `darwin.base`, and `homeManager.base`. Populated once per host and referenced as `config.dot.host.*` everywhere else. |
 | **Base (`base`)** | `modules/base/` | Shared system and user foundation (`boot`, `determinate`, `home-manager`, `i18n`, `networking`, `nix`, `nixpkgs`, `security`, `state-version`, `vm`). Imported by every role. |
 | **Features (`features`)** | `modules/features/` | Opt-in system/user capabilities (`audio`, `bluetooth`, `bootvine`, `deployable`, `fail2ban`, `impermanence`, `nextdns`, `oo7`, `openssh`, `podman`, `printing`, `sops`, `theming`, `wifi`). |
@@ -116,8 +117,11 @@ Defined in `modules/hosts/nixos/leviathan/` (`default.nix`, `configuration.nix`,
 
 ```
 .
-├── flake.nix            # inputs and flake-parts entry point
-├── flake.lock
+├── flake.nix            # tack pins + flake-parts entry point
+├── .tack/
+│   ├── pins.toml        # declared inputs (replaces the input list in flake.nix)
+│   ├── pins.lock.json   # locked inputs (replaces flake.lock)
+│   └── default.nix      # tack resolver, `import ./.tack`
 ├── modules/
 │   ├── flake-parts.nix  # flake-parts modules, systems, and perSystem pkgs
 │   ├── flake-options.nix # flake-level darwinConfigurations, deploy, and lib options
@@ -154,17 +158,17 @@ Defined in `modules/hosts/nixos/leviathan/` (`default.nix`, `configuration.nix`,
 │   │   ├── monitoring/
 │   │   ├── productivity/
 │   │   └── security/
-│   └── tools/           # disko, pkgs-by-name, treefmt, schemas
+│   └── tools/           # disko, pkgs-by-name, schemas, treefmt
 │       └── shells/      # dev-nix development shell
 ├── packages/            # pkgs-by-name input; currently only .gitkeep, no local packages
-├── secrets/             # sops-encrypted secrets (flake input)
+├── secrets/             # sops-encrypted secrets (tack `fetch` pin)
 │   ├── apeiron/
 │   │   └── services/    # service-specific encrypted files
 │   ├── common/
 │   ├── leviathan/
 │   └── users/
 │       └── alvr/
-├── wallpapers/          # desktop wallpapers (flake input)
+├── wallpapers/          # desktop wallpapers (tack `fetch` pin)
 ├── .sops.yaml           # sops age key recipients and creation rules
 └── .justfile            # day-to-day commands
 ```
@@ -176,7 +180,7 @@ Defined in `modules/hosts/nixos/leviathan/` (`default.nix`, `configuration.nix`,
 - An age private key that can decrypt `secrets/` (for switching or deploying)
 - [direnv](https://direnv.net/) (optional, but the repo ships an `.envrc`)
 
-The dev shell provides `just`, `sops`, `statix`, `deploy-rs`, and the formatting hooks:
+The dev shell provides `just`, `sops`, `statix`, `deploy-rs`, `tack`, and the formatting hooks:
 
 ```sh
 direnv allow          # or: nix develop .#dev-nix
@@ -204,7 +208,8 @@ Recipe signatures below preserve the arguments and defaults from `.justfile`; de
 | `just generations-switch version` | Switch to a specific generation of the system profile |
 | `just gc` | Run garbage collection on the Nix store |
 | `just repair` | Repair the Nix store |
-| `just up` | Update the Nix flake |
+| `just up [group]` | Update pinned inputs (all, or one tack group) |
+| `just pins [group]` | Show pinned inputs, revisions and follows |
 | `just sops-rotate` | Rotate Sops keys |
 | `just sops-update` | Update Sops keys |
 | `just sops-check` | Verify that all encrypted files can be decrypted |
@@ -275,4 +280,4 @@ The dev shell installs a pre-commit hook with [prek](https://github.com/j178/pre
 
 VM variants disable disko and auto-upgrades, use the standard kernel, and default to 4 GiB RAM and an 8 GiB disk. They use the user alias as the initial login password; treat them as test environments.
 
-Flake inputs are updated by `.forgejo/workflows/update-flake.yml` at 01:00 Europe/Madrid on days matching `*/3` of each month (`0 1 */3 * *`), or manually with `just up`. Both `.forgejo/workflows/pr-checks.yml` and `update-flake.yml` pre-resolve evaluation-time IFD dependencies with `allow-import-from-derivation true` before running `nix flake check --no-build`.
+Flake inputs are updated by `.forgejo/workflows/update-pins.yml` at 01:00 Europe/Madrid on days matching `*/3` of each month (`0 1 */3 * *`), or manually with `just up`. Both `.forgejo/workflows/pr-checks.yml` and `update-pins.yml` cache `/nix` and pre-resolve evaluation-time IFD dependencies with `allow-import-from-derivation true` before running `nix flake check --no-build`.

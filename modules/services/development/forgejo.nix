@@ -10,6 +10,7 @@
       subdomain = "git";
       port = 5245;
       url = "${subdomain}.${config.dot.host.network.domain}";
+      runnerCachePort = port + 20;
     in
     {
       services = {
@@ -93,6 +94,11 @@
             settings = {
               container.docker_host = "unix:///run/podman/podman.sock";
 
+              cache = {
+                host = "host.containers.internal";
+                proxy_port = runnerCachePort;
+              };
+
               runner.labels = [
                 "alpine-latest:docker://node:lts-alpine"
                 "ubuntu-latest:docker://node:lts-trixie"
@@ -109,6 +115,15 @@
           };
         };
       };
+
+      networking.firewall.interfaces =
+        let
+          wildcard = if config.networking.nftables.enable then "*" else "+";
+        in
+        {
+          "podman${wildcard}".allowedTCPPorts = [ runnerCachePort ];
+          "veth${wildcard}".allowedTCPPorts = [ runnerCachePort ];
+        };
 
       dot.services = {
         cloudflared.subdomains = [ subdomain ];

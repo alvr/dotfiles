@@ -3,6 +3,8 @@
   flake.modules.homeManager.nvchad = { pkgs, ... }: {
     imports = [ inputs.nix4nvchad.homeManagerModules.default ];
 
+    programs.neovim.defaultEditor = true;
+
     programs.nvchad = {
       enable = true;
 

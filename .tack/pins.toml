@@ -1,0 +1,186 @@
+[shorturls]
+noctalia = "github:noctalia-dev/{path}/cachix"
+codeberg = "git+https://codeberg.org/{path}"
+
+[all_follow]
+nixpkgs = "nixpkgs"
+home-manager = "home-manager"
+flake-parts = "flake-parts"
+treefmt-nix = "treefmt-nix"
+systems = "systems"
+
+[omit_inputs]
+names = ["flake-compat"]
+
+[tack]
+recomposable = true
+fetch_mode = "eval"
+
+# core: the flake plumbing everything evaluates through. A bump here rebuilds and
+# re-tests both hosts; `nixpkgs` and `home-manager` move together.
+[inputs.nixpkgs]
+url = "github:NixOS/nixpkgs/nixos-unstable"
+group = "core"
+
+[inputs.devshell]
+url = "github:numtide/devshell"
+group = "core"
+
+[inputs.flake-parts]
+url = "github:hercules-ci/flake-parts"
+group = "core"
+
+[inputs.flake-schemas]
+url = "https://flakehub.com/f/DeterminateSystems/flake-schemas/0"
+group = "core"
+
+[inputs.home-manager]
+url = "github:nix-community/home-manager"
+group = "core"
+
+[inputs.import-tree]
+url = "github:denful/import-tree"
+group = "core"
+
+[inputs.pkgs-by-name-for-flake-parts]
+url = "github:drupol/pkgs-by-name-for-flake-parts"
+group = "core"
+
+[inputs.systems]
+url = "github:nix-systems/default"
+group = "core"
+
+[inputs.treefmt-nix]
+url = "github:numtide/treefmt-nix"
+group = "core"
+
+# nix: the Nix implementation, pinned to release tags so CI reads `.determinate.version` directly.
+[inputs.determinate]
+url = "github:DeterminateSystems/determinate"
+tag = "v{version}"
+group = "nix"
+exclude_follow = ["nixpkgs"]
+
+# shared: used by both roles, so a bump is felt on desktop and server alike.
+[inputs.bootvine]
+url = "codeberg:wvhulle/bootvine"
+tag = "v{version}"
+group = "shared"
+
+[inputs.chaotic]
+url = "github:chaotic-cx/nyx/nyxpkgs-unstable"
+group = "shared"
+follows = { flake-schemas = "flake-schemas" }
+
+[inputs.disko]
+url = "github:nix-community/disko"
+group = "shared"
+
+[inputs.impermanence]
+url = "github:nix-community/impermanence"
+group = "shared"
+
+[inputs.nix-darwin]
+url = "github:nix-darwin/nix-darwin"
+group = "shared"
+
+[inputs.sops-nix]
+url = "github:Mic92/sops-nix"
+group = "shared"
+
+# desktop: imported only by the desktop role (window-manager, productivity,
+# gaming, development, theming).
+[inputs.autofirma]
+url = "github:nix-community/autofirma-nix"
+group = "desktop"
+exclude_follow = ["nixpkgs"]
+
+[inputs.betterbird]
+url = "github:TheAnachronism/betterbird-nix"
+group = "desktop"
+
+[inputs.craftapps]
+url = "github:olafkfreund/nix-craftapps"
+group = "desktop"
+
+[inputs.hytale-launcher]
+url = "github:JPyke3/hytale-launcher-nix"
+group = "desktop"
+
+[inputs.luciole]
+url = "noctalia:luciole"
+group = "desktop"
+exclude_follow = ["nixpkgs"]
+
+[inputs.nix4nvchad]
+url = "github:nix-community/nix4nvchad"
+group = "desktop"
+
+[inputs.noctalia]
+url = "noctalia:noctalia"
+group = "desktop"
+exclude_follow = ["nixpkgs"]
+
+[inputs.obsidian-extensions]
+url = "github:karaolidis/nix-obsidian-extensions"
+group = "desktop"
+
+[inputs.stylix]
+url = "github:nix-community/stylix"
+group = "desktop"
+
+[inputs.umbriel]
+url = "noctalia:umbriel"
+group = "desktop"
+exclude_follow = ["nixpkgs"]
+
+[inputs.zen-browser]
+url = "github:0xc000022070/zen-browser-flake"
+group = "desktop"
+
+# ai: agent skill sources. They move fast and are cheap to validate, so they
+# have their own group (`tack update ai`).
+[inputs.agent-skills]
+url = "github:Kyure-A/agent-skills-nix"
+group = "ai"
+
+[inputs.skills-android]
+url = "github:android/skills"
+group = "ai"
+type = "fetch"
+
+[inputs.skills-caveman]
+url = "github:JuliusBrussee/caveman"
+group = "ai"
+type = "fetch"
+
+[inputs.skills-mattpocock]
+url = "github:mattpocock/skills"
+group = "ai"
+type = "fetch"
+
+[inputs.skills-ponytail]
+url = "github:DietrichGebert/ponytail"
+group = "ai"
+type = "fetch"
+
+# server: only the deployment path uses it.
+[inputs.deploy-rs]
+url = "github:serokell/deploy-rs"
+group = "server"
+
+# local: source trees, not flakes. `tack update` only re-fingerprints them.
+[inputs.packages]
+url = "path:./packages"
+type = "fetch"
+group = "local"
+
+[inputs.secrets]
+url = "path:./secrets"
+type = "fetch"
+group = "local"
+
+[inputs.wallpapers]
+url = "path:./wallpapers"
+type = "fetch"
+group = "local"

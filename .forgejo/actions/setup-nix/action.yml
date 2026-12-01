@@ -10,32 +10,73 @@ inputs:
 runs:
   using: composite
   steps:
-    - name: Install sudo
+    - name: Install dependencies
+      shell: bash
       run: |
         apt-get update -y
-        apt-get install -y --no-install-recommends sudo jq
+        apt-get install -y --no-install-recommends sudo jq zstd
+
+    - name: Restore Nix cache
+      id: cache
+      continue-on-error: true
+      uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: |
+          /nix
+          ~/.cache/nix
+        key: nix-${{ hashFiles('.tack/pins.lock.json') }}
+        restore-keys: nix-
 
     - name: Install Determinate Nix
+      shell: bash
+      run: |
+        version=$(jq -r '.determinate.version' .tack/pins.lock.json)
+
+        if /nix/var/nix/profiles/default/bin/nix --version 2>/dev/null | grep -qF "(Determinate Nix ${version})"; then
+          exit 0
+        fi
+
+        if [ -x /nix/nix-installer ]; then
+          /nix/nix-installer uninstall --no-confirm
+        fi
+
+        curl --proto '=https' --tlsv1.2 -sSfL "https://install.determinate.systems/nix/tag/v${version}" -o /tmp/nix-install
+        sh /tmp/nix-install install linux --determinate --init none --no-confirm \
+          --extra-conf "trusted-users = root ${USER:-runner}"
+
+    - name: Configure Nix
       shell: bash
       env:
         GH_TOKEN: ${{ inputs.github-access-token }}
       run: |
-        nix_version=$(jq -r '.nodes.nix.locked.url' flake.lock | grep -o 'nix-src/[^/]*' | cut -d/ -f2)
-        curl --proto '=https' --tlsv1.2 -sSfL "https://install.determinate.systems/nix/tag/v${nix_version}" -o /tmp/nix-install
-
-        sh /tmp/nix-install install linux --determinate --init none --no-confirm \
-          --extra-conf "trusted-users = root ${USER:-runner}" \
-          --extra-conf "access-tokens = github.com=${GH_TOKEN}" \
-          --extra-conf "sandbox = false" \
-          --extra-conf "extra-substituters = https://nyx-cache.chaotic.cx https://nix-community.cachix.org https://noctalia.cachix.org https://umbriel.cachix.org https://wvhulle.cachix.org" \
-          --extra-conf "extra-trusted-public-keys = nyx-cache.chaotic.cx:dJxTrgMC3V3cFfyIiBQDQorG6k1LsqurH/srpMSq7qk= nix-community.cachix.org-1:mB9FSh9qf2dCimDSUo8Zy7bkq5CX+/rkCWyvRCYg3Fs= noctalia.cachix.org-1:pCOR47nnMEo5thcxNDtzWpOxNFQsBRglJzxWPp3dkU4= umbriel.cachix.org-1:JfNq/2yg2S6D6z4Z2dVSZrZlDPQTKtexB6GAVLD98nw= wvhulle.cachix.org-1:heXx8DZMiRsKUx6l1TxNoF+Nmtmz66QEdsonQzc1ir0="
-
-    - name: Expose Nix on PATH for later steps
-      shell: bash
-      run: echo "/nix/var/nix/profiles/default/bin" >> "$GITHUB_PATH"
+        echo "/nix/var/nix/profiles/default/bin" >> "$GITHUB_PATH"
+        {
+          echo 'NIX_CONFIG<<EOF'
+          echo "access-tokens = github.com=${GH_TOKEN}"
+          echo "sandbox = false"
+          echo "experimental-features = nix-command flakes"
+          echo "tarball-ttl = 2592000"
+          echo "build-users-group ="
+          echo "extra-substituters = https://nyx-cache.chaotic.cx https://nix-community.cachix.org https://noctalia.cachix.org https://umbriel.cachix.org https://wvhulle.cachix.org"
+          echo "extra-trusted-public-keys = nyx-cache.chaotic.cx:dJxTrgMC3V3cFfyIiBQDQorG6k1LsqurH/srpMSq7qk= nix-community.cachix.org-1:mB9FSh9qf2dCimDSUo8Zy7bkq5CX+/rkCWyvRCYg3Fs= noctalia.cachix.org-1:pCOR47nnMEo5thcxNDtzWpOxNFQsBRglJzxWPp3dkU4= umbriel.cachix.org-1:JfNq/2yg2S6D6z4Z2dVSZrZlDPQTKtexB6GAVLD98nw= wvhulle.cachix.org-1:heXx8DZMiRsKUx6l1TxNoF+Nmtmz66QEdsonQzc1ir0="
+          echo 'EOF'
+        } >> "$GITHUB_ENV"
 
     - name: Resolve evaluation-time dependencies
+      shell: bash
       run: |
+        nix registry add nixpkgs "$(jq -r '"github:NixOS/nixpkgs/\(.nixpkgs.rev)?narHash=\(.nixpkgs.narHash | @uri)"' .tack/pins.lock.json)"
+
         for host in $(nix eval --raw .#nixosConfigurations --apply 'cs: builtins.concatStringsSep " " (builtins.attrNames cs)'); do
           nix eval --option allow-import-from-derivation true --raw ".#nixosConfigurations.${host}.config.system.build.toplevel.drvPath" > /dev/null
         done
+
+    - name: Save Nix cache
+      if: steps.cache.outcome == 'success' && steps.cache.outputs.cache-hit != 'true'
+      continue-on-error: true
+      uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: |
+          /nix
+          ~/.cache/nix
+        key: ${{ steps.cache.outputs.cache-primary-key }}

@@ -74,10 +74,15 @@ gc:
 repair:
     doas nix-store --verify --check-contents --repair
 
-[doc('Update the Nix flake')]
+[doc('Update pinned inputs (all, or one tack group: core, nix, shared, desktop, ai, server, local)')]
 [group('nix')]
-up:
-    nix flake update
+up group='':
+    tack update {{group}}
+
+[doc('Show pinned inputs, revisions and follows (all, or one tack group)')]
+[group('nix')]
+pins group='':
+    tack tree {{group}}
 
 [doc('Rotate Sops keys')]
 [group('sops')]

@@ -1,4 +1,4 @@
-name: Update flake.lock
+name: Update tack pins
 
 on:
   schedule:
@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
 
 jobs:
-  update-flake:
+  update-pins:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -32,8 +32,13 @@ jobs:
           git config --global user.signingkey ~/.ssh/signing_key
           git config --global commit.gpgsign true
 
-      - name: Update flake.lock
-        run: nix flake update
+      - name: Refresh tack resolver
+        run: nix run nixpkgs#tack -- init --resolver
+
+      - name: Update pins
+        env:
+          GH_TOKEN: ${{ secrets.GH_TOKEN }}
+        run: nix run nixpkgs#tack -- update
 
       - name: Run flake check
         run: nix flake check --no-build
@@ -43,12 +48,12 @@ jobs:
         env:
           FORGE_TOKEN: ${{ secrets.FORGE_TOKEN }}
         with:
-          commit_message: "📦 update flake.lock"
+          commit_message: "📦 update tack pins"
           commit_user_name: "Álvaro Salcedo García"
           commit_user_email: "alvaro@alvr.dev"
           commit_author: "Álvaro Salcedo García <alvaro@alvr.dev>"
           branch: ${{ github.ref_name }}
-          file_pattern: flake.lock
+          file_pattern: ".tack/default.nix .tack/pins.toml .tack/pins.lock.json"
           commit_options: --no-verify
           skip_fetch: true
           before_push_hook: |
