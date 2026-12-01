@@ -31,9 +31,14 @@ in
       wifi
     ];
 
-    dot.host = host;
+    dot = {
+      inherit host;
 
-    dot.services.nextdns.profile = "eec13f";
+      services = {
+        nextdns.profile = "eec13f";
+        podman.storageDir = "/storage/primary/podman";
+      };
+    };
 
     home-manager.users.${config.dot.host.user.alias} = {
       imports = with self.modules.homeManager; [

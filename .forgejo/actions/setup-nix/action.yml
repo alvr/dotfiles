@@ -16,6 +16,12 @@ runs:
         apt-get update -y
         apt-get install -y --no-install-recommends sudo jq zstd
 
+    # A fixed 14 day window.
+    - name: Cache window
+      id: cache-window
+      shell: bash
+      run: echo "window=$(( $(date -u +%s) / 1209600 ))" >> "$GITHUB_OUTPUT"
+
     - name: Restore Nix cache
       id: cache
       continue-on-error: true
@@ -24,7 +30,7 @@ runs:
         path: |
           /nix
           ~/.cache/nix
-        key: nix-${{ hashFiles('.tack/pins.lock.json') }}
+        key: nix-${{ steps.cache-window.outputs.window }}
         restore-keys: nix-
 
     - name: Install Determinate Nix
@@ -72,7 +78,7 @@ runs:
         done
 
     - name: Save Nix cache
-      if: steps.cache.outcome == 'success' && steps.cache.outputs.cache-hit != 'true'
+      if: steps.cache.outcome == 'success' && steps.cache.outputs.cache-hit != 'true' && github.ref == 'refs/heads/main'
       continue-on-error: true
       uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       with:
