@@ -15,6 +15,7 @@
           depends = [
             "/storage/primary"
             "/storage/secondary"
+            "/storage/tertiary"
           ];
           options = [
             "defaults"
@@ -23,6 +24,15 @@
             "cache.files=partial"
             "dropcacheonclose=true"
             "category.create=msppfrd"
+            # tertiary is an external USB disk: never block or fail the boot on it
+            "nofail"
+          ];
+        };
+
+        "/storage/tertiary" = {
+          options = [
+            "nofail"
+            "x-systemd.device-timeout=20s"
           ];
         };
 

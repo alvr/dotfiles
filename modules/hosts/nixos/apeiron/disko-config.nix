@@ -64,6 +64,29 @@
             };
           };
         };
+
+        usb-seagate = {
+          device = "/dev/disk/by-id/usb-Seagate_Expansion_HDD_00000000NT1G5EWR-0:0";
+          type = "disk";
+          content = {
+            type = "gpt";
+            partitions = {
+              storage = {
+                size = "100%";
+                content = {
+                  type = "filesystem";
+                  format = "ext4";
+                  mountpoint = "/storage/tertiary";
+                  mountOptions = [ "noatime" ];
+                  extraArgs = [
+                    "-L"
+                    "storage-tertiary"
+                  ];
+                };
+              };
+            };
+          };
+        };
       };
 
       lvm_vg = {
