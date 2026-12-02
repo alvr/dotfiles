@@ -85,16 +85,25 @@ in
           restartUnits = [ "postgresql-setup.service" ];
         };
 
-        systemd.services.postgresql-setup.postStart = ''
-          psql -X -v ON_ERROR_STOP=1 -d postgres -f ${
-            pkgs.writeText "postgresql-init.sql" (passwordInitSql config.sops.secrets."postgres/password".path)
-          }
-        '';
+        systemd = {
+          services =
+            lib.genAttrs cfg.databases (_: {
+              requires = [ "postgresql-setup.service" ];
+              after = [ "postgresql-setup.service" ];
+            })
+            // {
+              postgresql-setup.postStart = ''
+                psql -X -v ON_ERROR_STOP=1 -d postgres -f ${
+                  pkgs.writeText "postgresql-init.sql" (passwordInitSql config.sops.secrets."postgres/password".path)
+                }
+              '';
+            };
 
-        systemd.tmpfiles.rules = [
-          "d /var/lib/postgresql 0700 postgres postgres -"
-          "d /data/backups/postgresql 0744 postgres postgres -"
-        ];
+          tmpfiles.rules = [
+            "d /var/lib/postgresql 0700 postgres postgres -"
+            "d /data/backups/postgresql 0744 postgres postgres -"
+          ];
+        };
       };
     };
 }

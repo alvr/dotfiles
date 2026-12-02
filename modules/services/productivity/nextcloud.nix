@@ -128,13 +128,13 @@
       systemd = {
         services = {
           nextcloud-update-db = {
-            after = [ "postgresql.target" ];
-            requires = [ "postgresql.target" ];
+            after = [ "postgresql-setup.service" ];
+            requires = [ "postgresql-setup.service" ];
           };
 
           nextcloud-setup = {
-            after = [ "postgresql.target" ];
-            requires = [ "postgresql.target" ];
+            after = [ "postgresql-setup.service" ];
+            requires = [ "postgresql-setup.service" ];
 
             serviceConfig.LoadCredential = [
               "adminpass:${config.sops.secrets."nextcloud/admin-pass".path}"

@@ -87,19 +87,6 @@
           };
         };
 
-        systemd.services.mariadb-password-updater = lib.mkIf (databasesWithPassword != [ ]) {
-          description = "Update MariaDB user passwords from secret files";
-          serviceConfig = {
-            Type = "oneshot";
-            ExecStart = "${passwordUpdater}/bin/mariadb-update-passwords";
-            RemainAfterExit = true;
-          };
-          after = [ "mysql.service" ];
-          wants = [ "mysql.service" ];
-          partOf = [ "mysql.service" ];
-          wantedBy = [ "multi-user.target" ];
-        };
-
         dot.services = {
           prometheus.scrape.mysqld = lib.mkIf config.services.prometheus.enable {
             inherit (config.services.prometheus.exporters.mysqld) port;
@@ -135,10 +122,32 @@
           };
         };
 
-        systemd.tmpfiles.rules = [
-          "d /var/lib/mysql 0700 mysql mysql -"
-          "d /data/backups/mariadb 0744 mysql mysql -"
-        ];
+        systemd = {
+          services =
+            lib.genAttrs (map (db: db.name) cfg.databases) (_: {
+              requires = [ "mysql.service" ];
+              after = [ "mysql.service" ];
+            })
+            // {
+              mariadb-password-updater = lib.mkIf (databasesWithPassword != [ ]) {
+                description = "Update MariaDB user passwords from secret files";
+                serviceConfig = {
+                  Type = "oneshot";
+                  ExecStart = "${passwordUpdater}/bin/mariadb-update-passwords";
+                  RemainAfterExit = true;
+                };
+                after = [ "mysql.service" ];
+                wants = [ "mysql.service" ];
+                partOf = [ "mysql.service" ];
+                wantedBy = [ "multi-user.target" ];
+              };
+            };
+
+          tmpfiles.rules = [
+            "d /var/lib/mysql 0700 mysql mysql -"
+            "d /data/backups/mariadb 0744 mysql mysql -"
+          ];
+        };
       };
     };
 }

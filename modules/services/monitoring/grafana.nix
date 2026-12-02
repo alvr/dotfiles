@@ -90,17 +90,6 @@
           "grafana/oauth2/client-secret" = grafana-secret;
         };
 
-      systemd.services.grafana = {
-        requires = [
-          "postgresql.service"
-        ]
-        ++ lib.optionals config.services.prometheus.enable [ "prometheus.service" ];
-        after = [
-          "postgresql.service"
-        ]
-        ++ lib.optionals config.services.prometheus.enable [ "prometheus.service" ];
-      };
-
       systemd.tmpfiles.rules = [
         "d /var/lib/grafana 0700 grafana grafana -"
       ];
