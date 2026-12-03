@@ -41,7 +41,10 @@
                 size = osConfig.stylix.cursor.size;
               };
 
-              focus.follows_mouse = "sloppy";
+              focus = {
+                follows_mouse = "sloppy";
+                follows_mouse_max_scroll = 0.0;
+              };
 
               mouse = {
                 accel_profile = "flat";

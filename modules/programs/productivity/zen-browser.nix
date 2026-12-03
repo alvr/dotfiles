@@ -24,9 +24,18 @@ in
   flake.modules.homeManager.zen-browser = {
     imports = [ inputs.zen-browser.homeModules.default ];
 
+    xdg.mimeApps.defaultApplications = {
+      "text/html" = "zen-beta.desktop";
+      "application/xhtml+xml" = "zen-beta.desktop";
+      "x-scheme-handler/http" = "zen-beta.desktop";
+      "x-scheme-handler/https" = "zen-beta.desktop";
+      "x-scheme-handler/about" = "zen-beta.desktop";
+      "x-scheme-handler/unknown" = "zen-beta.desktop";
+    };
+
     programs.zen-browser = {
       enable = true;
-      setAsDefaultBrowser = false;
+      setAsDefaultBrowser = true;
 
       release = zenFirefoxVersion;
       languagePacks = [ "es-ES" ];
