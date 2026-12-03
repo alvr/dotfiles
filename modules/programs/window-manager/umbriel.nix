@@ -101,25 +101,6 @@
                 default_focused = true;
               }
               {
-                match = {
-                  app_id = [
-                    "^zen"
-                    "^brave"
-                  ];
-                  title = "^Picture[ -]in[ -][Pp]icture$";
-                };
-                default_floating = true;
-                default_floating_size_px = {
-                  width = 480;
-                  height = 270;
-                };
-                default_position = {
-                  x = 24;
-                  y = 24;
-                  anchor = "bottom_right";
-                };
-              }
-              {
                 match.app_id = [
                   "^zen"
                   "^brave"
@@ -127,6 +108,59 @@
                 default_output = "HDMI-A-1";
                 default_workspace = "Browsing";
                 default_maximize = true;
+              }
+              {
+                match.app_id = [ "^(brave)-[a-p]{32}(-.*)?$" ];
+                default_floating = true;
+                default_floating_size = {
+                  width = 0.4;
+                  height = 0.5;
+                };
+                default_position = {
+                  x = 0;
+                  y = 0;
+                  anchor = "center";
+                };
+                default_maximize = false;
+              }
+              {
+                match = {
+                  app_id = [ "^zen" ];
+                  title = "^(Extension|Extensión):";
+                };
+                default_floating = true;
+                default_floating_size = {
+                  width = 0.4;
+                  height = 0.5;
+                };
+                default_position = {
+                  x = 0;
+                  y = 0;
+                  anchor = "center";
+                };
+                default_maximize = false;
+              }
+              {
+                match = {
+                  app_id = [
+                    "^zen"
+                    "^brave"
+                  ];
+                  title = "^(Picture[ -]in[ -][Pp]icture|[Ii]magen en imagen)$";
+                };
+                default_floating = true;
+                default_floating_size = {
+                  width = 0.333;
+                  height = 0.333;
+                };
+                default_position = {
+                  x = 24;
+                  y = 24;
+                  anchor = "bottom_right";
+                };
+                default_maximize = false;
+                default_pinned = true;
+                default_focused = true;
               }
               {
                 match.app_id = [
