@@ -21,5 +21,6 @@
         ];
       };
 
+      systemd.services.seerr.environment.LOG_LEVEL = "info";
     };
 }

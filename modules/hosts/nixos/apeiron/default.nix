@@ -26,7 +26,6 @@
       # Services - Media
       bazarr
       bookorbit
-      flaresolverr
       jackett
       jellyfin
       jellyfin-apeiron
