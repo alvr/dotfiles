@@ -32,7 +32,7 @@
         "/storage/tertiary" = {
           options = [
             "nofail"
-            "x-systemd.device-timeout=20s"
+            "x-systemd.device-timeout=60s"
           ];
         };
 

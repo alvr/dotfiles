@@ -1,7 +1,7 @@
 {
   config.flake.lib.mkIpv4 =
     defaultGateway: ipv4:
-    if ipv4.address == null then
+    if (ipv4.address or null) == null then
       { method = "auto"; }
     else
       {

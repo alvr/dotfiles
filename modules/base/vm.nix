@@ -22,7 +22,7 @@
           initialPassword = config.dot.host.user.alias;
         };
 
-        networking.networkmanager.ensureProfiles = lib.mkVMOverride { };
+        dot.host.network.interfaces = lib.mkVMOverride { };
       };
     };
 }

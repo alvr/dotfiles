@@ -43,8 +43,9 @@ runs:
         fi
 
         if [ -x /nix/nix-installer ]; then
-          /nix/nix-installer uninstall --no-confirm
+          /nix/nix-installer uninstall --no-confirm || true
         fi
+        rm -f /nix/receipt.json
 
         curl --proto '=https' --tlsv1.2 -sSfL "https://install.determinate.systems/nix/tag/v${version}" -o /tmp/nix-install
         sh /tmp/nix-install install linux --determinate --init none --no-confirm \
