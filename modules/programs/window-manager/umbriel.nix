@@ -149,9 +149,9 @@
                   title = "^(Picture[ -]in[ -][Pp]icture|[Ii]magen en imagen)$";
                 };
                 default_floating = true;
-                default_floating_size = {
-                  width = 0.333;
-                  height = 0.333;
+                default_floating_size_px = {
+                  width = 640;
+                  height = 360;
                 };
                 default_position = {
                   x = 24;
