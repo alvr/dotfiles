@@ -7,8 +7,6 @@
       mangohud
       protonup-qt
       samrewritten
-      wine
-      winetricks
     ];
   };
 }
