@@ -79,6 +79,11 @@ in
           "browser.startup.page" = 3;
           "browser.sessionstore.resume_from_crash" = true;
 
+          # The arkenfox preset sanitizes on shutdown and clears cookiesAndStorage + formdata.
+          "privacy.sanitize.sanitizeOnShutdown" = false;
+          "privacy.clearOnShutdown_v2.cookiesAndStorage" = false;
+          "privacy.clearOnShutdown_v2.formdata" = false;
+
           # Spellcheck in Spanish and English (dictionary installed via policy).
           "spellchecker.dictionary" = "es-ES,en-US";
           "layout.spellcheckDefault" = 2;
