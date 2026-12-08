@@ -56,6 +56,38 @@
           esac
         done
       '';
+
+      # WirePlumber does not retry a sink that failed with EBUSY during boot.
+      audioHdmiFix = pkgs.writeShellScriptBin "audio-hdmi-fix" ''
+        export LC_ALL=C
+
+        # Cards with an active HDMI/DP profile and an available HDMI/DP port.
+        cards() {
+          pactl list cards | awk '
+            /^Card / { card = ""; prof = ""; avail = 0 }
+            $1 == "Name:" { card = $2 }
+            $1 == "Active" && $2 == "Profile:" && $3 ~ /^output:hdmi/ { prof = $3 }
+            /^[ \t]*hdmi-output-[0-9]+:/ && /available\)$/ { avail = 1 }
+            /^$/ && card && prof && avail { print card, prof; card = "" }
+            END { if (card && prof && avail) print card, prof }
+          '
+        }
+
+        for _ in $(seq 1 10); do
+          missing=0
+          while read -r card prof; do
+            [ -n "$card" ] || continue
+            pactl list short sinks | grep -qF "alsa_output.''${card#alsa_card.}" && continue
+            echo "rebuilding $card ($prof)"
+            pactl set-card-profile "$card" off
+            sleep 1
+            pactl set-card-profile "$card" "$prof"
+            missing=1
+          done < <(cards)
+          [ "$missing" = 0 ] && exit 0
+          sleep 2
+        done
+      '';
     in
     {
       environment.systemPackages = with pkgs; [
@@ -71,6 +103,25 @@
         alsa.support32Bit = true;
         pulse.enable = true;
         wireplumber.enable = true;
+      };
+
+      systemd.user.services.audio-hdmi-fix = {
+        description = "Rebuild HDMI sink missed by WirePlumber at boot";
+        wantedBy = [ "graphical-session.target" ];
+        after = [
+          "graphical-session.target"
+          "pipewire-pulse.service"
+        ];
+        path = with pkgs; [
+          coreutils
+          gawk
+          gnugrep
+          pulseaudio
+        ];
+        serviceConfig = {
+          Type = "oneshot";
+          ExecStart = "${audioHdmiFix}/bin/audio-hdmi-fix";
+        };
       };
 
       systemd.user.services.audio-split-front-rear = {
