@@ -105,7 +105,7 @@ Defined in `modules/hosts/nixos/leviathan/` (`default.nix`, `configuration.nix`,
 - **Enabled program categories (`modules/programs/`, combined system/user inventory)**:
   - **Window Manager (`window-manager`)**: `umbriel`, `noctalia`, `noctalia-greeter`, `vicinae`, and `file-manager` (Luciole, PhotoQt)
   - **CLI (`cli`)**: `fish`, `starship`, `yazi`, `zoxide`, `fzf`, `ripgrep`, `fd`, `eza`, `bat`, `delta`, `btop`
-  - **Development (`development`)**: `git`, `jujutsu`, `gh`, `direnv`, `nvchad`, `zed`, `vscodium`, `jetbrains-toolbox`, `jadx`
+  - **Development (`development`)**: `git`, `jujutsu`, `gh`, `direnv`, `nvchad`, `zed`, `vscodium`, `jetbrains-toolbox`, `jadx`, `android-studio`
   - **AI (`ai`)**: `opencode` (system + HM), `pi` and `herdr`, plus the shared `ai-mcp`/`ai-skills` Home Manager modules
   - **Productivity (`productivity`)**: `ghostty`, `zen-browser`, `brave-browser`, `obsidian`, `bitwarden`, `betterbird`, `mpv`, `music`, `transmission`, `nextcloud-client`, `obs-studio`, `x-craft`. `autofirma` exists but is excluded from the category imports because of a stale dependency hash.
   - **Gaming (`gaming`)**: `steam`, `gaming-clients`, `wine` (WoW64, Wayland), `amethyst`, `azahar`, `ryubing`, `hytale`, `coolercontrol`, `goverlay`, `openrgb`
