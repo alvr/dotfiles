@@ -155,6 +155,11 @@ url = "github:JuliusBrussee/caveman"
 group = "ai"
 type = "fetch"
 
+[inputs.skills-kotlin]
+url = "github:Kotlin/kotlin-agent-skills"
+group = "ai"
+type = "fetch"
+
 [inputs.skills-mattpocock]
 url = "github:mattpocock/skills"
 group = "ai"

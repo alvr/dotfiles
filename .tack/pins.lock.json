@@ -27,6 +27,7 @@
     "secrets": "path:./secrets",
     "skills-android": "github:android/skills",
     "skills-caveman": "github:JuliusBrussee/caveman",
+    "skills-kotlin": "github:Kotlin/kotlin-agent-skills",
     "skills-mattpocock": "github:mattpocock/skills",
     "skills-ponytail": "github:DietrichGebert/ponytail",
     "sops-nix": "github:Mic92/sops-nix",
@@ -268,6 +269,19 @@
     "archive": {
       "hash": "sha256-zS2x/tu1h9g9Z3+hli3DPHgnyapdBbA5+dgNrpVg11o=",
       "outHash": "sha256-9AUhIkNLr/xwM24z+WTmWjSsxfG85WyXNRa+RofUgaA="
+    },
+    "public": true
+  },
+  "skills-kotlin": {
+    "type": "github",
+    "owner": "Kotlin",
+    "repo": "kotlin-agent-skills",
+    "rev": "087f5689c1934135ed58718cdf524525e452b7e9",
+    "narHash": "sha256-PK4cotcCW7/a/ZcUCCy4rEYK0vX0wZcs9KMrn9S8Sng=",
+    "lastModified": 1793396271,
+    "archive": {
+      "hash": "sha256-sXA2daUlro82TKhfRZtE/QJ2c4NIOeCSObFcE2MwQuY=",
+      "outHash": "sha256-XCp6KbzeLS9aNvMN2YJDpiFdOfiAHyBPHhOQXIg3vDQ="
     },
     "public": true
   },

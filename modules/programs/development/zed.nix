@@ -9,6 +9,7 @@
     {
       programs.zed-editor = {
         enable = true;
+        enableMcpIntegration = true;
 
         extraPackages = with pkgs; [
           nil

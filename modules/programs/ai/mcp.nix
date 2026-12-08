@@ -27,6 +27,7 @@
           # Documentation
           astro.url = "https://mcp.docs.astro.build/mcp";
           deepwiki.url = "https://mcp.deepwiki.com/mcp";
+          kotlinlang.url = "https://mcp.kotlinlang.org/mcp";
           nixos.command = lib.getExe pkgs.mcp-nixos;
           context7 = {
             command = lib.getExe pkgs.context7-mcp;
