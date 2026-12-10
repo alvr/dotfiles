@@ -7,17 +7,19 @@ let
     .variants.beta.x86_64-linux.firefoxVersion;
 
   extensions = {
-    "uBlock0@raymondhill.net" = "ublock-origin";
-    "addon@darkreader.org" = "darkreader";
-    "amptra@keepa.com" = "keepa";
-    "floccus@handmadeideas.org" = "floccus";
     "seventv-next@7tv.app" = "7tv-new";
-    "idcac-pub@guus.ninja" = "istilldontcareaboutcookies";
     "{1be309c5-3e4f-4b99-927d-bb500eb4fa88}" = "augmented-steam";
-    "{799c0914-748b-41df-a25c-22d008f9e83f}" = "web-scrobbler";
     "{446900e4-71c2-419f-a6a7-df9c091e268b}" = "bitwarden-password-manager";
+    "addon@darkreader.org" = "darkreader";
+    "es-es@dictionaries.addons.mozilla.org" = "es-es@dictionaries.addons.mozilla.org";
+    "floccus@handmadeideas.org" = "floccus";
+    "{116f2aed-395e-42cd-8bf1-1b221519911d}" = "free-game-claime-steam-epic";
+    "idcac-pub@guus.ninja" = "istilldontcareaboutcookies";
+    "amptra@keepa.com" = "keepa";
+    "{a4c4eda4-fb84-4a84-b4a1-f7c1cbf2a1ad}" = "refined-github-";
+    "uBlock0@raymondhill.net" = "ublock-origin";
     "{aecec67f-0d10-4fa7-b7c7-609a2db280cf}" = "violentmonkey";
-    "es-ES@dictionaries.addons.mozilla.org" = "es-ES@dictionaries.addons.mozilla.org";
+    "{799c0914-748b-41df-a25c-22d008f9e83f}" = "web-scrobbler";
   };
 in
 {

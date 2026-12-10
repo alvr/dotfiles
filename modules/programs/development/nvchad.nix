@@ -3,7 +3,10 @@
   flake.modules.homeManager.nvchad = { pkgs, ... }: {
     imports = [ inputs.nix4nvchad.homeManagerModules.default ];
 
-    programs.neovim.defaultEditor = true;
+    home.sessionVariables = {
+      EDITOR = "nvim";
+      VISUAL = "nvim";
+    };
 
     programs.nvchad = {
       enable = true;

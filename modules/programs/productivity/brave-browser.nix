@@ -71,8 +71,10 @@
         "nngceckbapebfimnlniiiahkandclblb" # Bitwarden
         "eimadpbcbfnmbkopoojfekhnkhdbieeh" # Dark Reader
         "fnaicdffflnofjppbagibeoednhnbjhg" # floccus
-        "neebplgakaahbhdphmkckjjcegoiijjo" # Keepa
+        "mndghaafpgiinfecbbbcppppiblmjepk" # Free Game Claimer (Epic, Steam, GOG, Prime)
         "edibdbjcniadpccecjdfdjjppcpchdlm" # I still don't care about cookies
+        "neebplgakaahbhdphmkckjjcegoiijjo" # Keepa
+        "hlepfoohegkhhmjieoechaddaejaokhf" # Refined GitHub
         "cjpalhdlnbpafiamejdnhcphjbkeiagm" # uBlock Origin
         "jinjaccalgkegednnccohejagnlnfdag" # Violentmonkey
         "hhinaapppaileiechjoiifaancjggfjm" # Web Scrobbler
