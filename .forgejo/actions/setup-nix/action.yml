@@ -16,11 +16,14 @@ runs:
         apt-get update -y
         apt-get install -y --no-install-recommends sudo jq zstd
 
-    # A fixed 14 day window.
-    - name: Cache window
-      id: cache-window
+    # A fixed 14 day window. The Nix version must be part of the key: restoring
+    # a store built by another version makes the installer below wipe it.
+    - name: Cache metadata
+      id: cache-meta
       shell: bash
-      run: echo "window=$(( $(date -u +%s) / 1209600 ))" >> "$GITHUB_OUTPUT"
+      run: |
+        echo "window=$(( $(date -u +%s) / 1209600 ))" >> "$GITHUB_OUTPUT"
+        echo "nix-version=$(jq -r '.determinate.version' .tack/pins.lock.json)" >> "$GITHUB_OUTPUT"
 
     - name: Restore Nix cache
       id: cache
@@ -30,13 +33,13 @@ runs:
         path: |
           /nix
           ~/.cache/nix
-        key: nix-${{ steps.cache-window.outputs.window }}
-        restore-keys: nix-
+        key: nix-${{ steps.cache-meta.outputs.nix-version }}-${{ steps.cache-meta.outputs.window }}
+        restore-keys: nix-${{ steps.cache-meta.outputs.nix-version }}-
 
     - name: Install Determinate Nix
       shell: bash
       run: |
-        version=$(jq -r '.determinate.version' .tack/pins.lock.json)
+        version=${{ steps.cache-meta.outputs.nix-version }}
 
         if /nix/var/nix/profiles/default/bin/nix --version 2>/dev/null | grep -qF "(Determinate Nix ${version})"; then
           exit 0
