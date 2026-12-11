@@ -5,10 +5,7 @@
     let
       cfg = config.dot.services.restic;
 
-      destinations = [
-        "mega"
-        "r2"
-      ];
+      destinations = [ "mega" ];
 
       mkBackup = name: {
         initialize = true;
