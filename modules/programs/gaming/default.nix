@@ -3,6 +3,7 @@
   flake.modules = {
     nixos.gaming = {
       imports = with self.modules.nixos; [
+        archisteamfarm
         coolercontrol
         openrgb
         steam
