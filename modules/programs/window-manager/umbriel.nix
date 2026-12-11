@@ -194,6 +194,7 @@
                 match.app_id = [
                   "^zapfast$"
                   "^equibop$"
+                  "^org.telegram.desktop$"
                 ];
                 default_output = "HDMI-A-1";
                 default_workspace = "Messaging";
@@ -231,8 +232,7 @@
 
               # Screenshots
               "Mod+Shift+A" = "spawn noctalia msg screenshot-annotate";
-              "Mod+Ctrl+A" = "spawn noctalia msg annotate";
-              "Print" = "spawn noctalia msg screenshot-region";
+              "Mod+Shift+S" = "spawn noctalia msg screenshot-region";
 
               # Hardware and media keys
               "XF86MonBrightnessDown" = "spawn noctalia msg brightness-down";
@@ -338,27 +338,27 @@
                 cooldown_ms = 150;
               };
 
-              # Jump to a workspace by its 1-based position on the focused
-              # output (Browsing/Music/Other on HDMI-A-1, Develop/Gaming/Misc
-              # on DP-3; 4-9 target further, dynamically-created workspaces).
+              # 1-3 select the fixed named workspaces by position on the focused output
+              # (Browsing/Messaging/Music on HDMI-A-1, Develop/Gaming/Other on DP-3).
               "Mod+1" = "workspace-switch --index 1";
               "Mod+2" = "workspace-switch --index 2";
               "Mod+3" = "workspace-switch --index 3";
-              "Mod+4" = "workspace-switch --index 4";
-              "Mod+5" = "workspace-switch --index 5";
-              "Mod+6" = "workspace-switch --index 6";
-              "Mod+7" = "workspace-switch --index 7";
-              "Mod+8" = "workspace-switch --index 8";
-              "Mod+9" = "workspace-switch --index 9";
+              # 4-9 are named workspaces created on demand and removed once empty.
+              "Mod+4" = "workspace-switch 4 --create";
+              "Mod+5" = "workspace-switch 5 --create";
+              "Mod+6" = "workspace-switch 6 --create";
+              "Mod+7" = "workspace-switch 7 --create";
+              "Mod+8" = "workspace-switch 8 --create";
+              "Mod+9" = "workspace-switch 9 --create";
               "Mod+Shift+1" = "window-move-to-workspace --index 1";
               "Mod+Shift+2" = "window-move-to-workspace --index 2";
               "Mod+Shift+3" = "window-move-to-workspace --index 3";
-              "Mod+Shift+4" = "window-move-to-workspace --index 4";
-              "Mod+Shift+5" = "window-move-to-workspace --index 5";
-              "Mod+Shift+6" = "window-move-to-workspace --index 6";
-              "Mod+Shift+7" = "window-move-to-workspace --index 7";
-              "Mod+Shift+8" = "window-move-to-workspace --index 8";
-              "Mod+Shift+9" = "window-move-to-workspace --index 9";
+              "Mod+Shift+4" = "window-move-to-workspace 4 --create";
+              "Mod+Shift+5" = "window-move-to-workspace 5 --create";
+              "Mod+Shift+6" = "window-move-to-workspace 6 --create";
+              "Mod+Shift+7" = "window-move-to-workspace 7 --create";
+              "Mod+Shift+8" = "window-move-to-workspace 8 --create";
+              "Mod+Shift+9" = "window-move-to-workspace 9 --create";
 
               # Scratchpad
               # Named scratchpad terminal: hide/show a Ghostty instance.
@@ -385,8 +385,11 @@
             output = {
               "HDMI-A-1" = {
                 mode = "1920x1080@60";
-                workspaces = "dynamic";
-                min_workspaces = 3;
+                workspaces = [
+                  "Browsing"
+                  "Messaging"
+                  "Music"
+                ];
                 position = [
                   0
                   360
@@ -397,8 +400,11 @@
                 mode = "2560x1440@180";
                 vrr = "always";
                 hdr = "on";
-                workspaces = "dynamic";
-                min_workspaces = 3;
+                workspaces = [
+                  "Develop"
+                  "Gaming"
+                  "Other"
+                ];
                 position = [
                   1920
                   0
@@ -407,32 +413,6 @@
               };
             };
 
-            workspace = [
-              {
-                name = "Browsing";
-                home_output = "HDMI-A-1";
-              }
-              {
-                name = "Music";
-                home_output = "HDMI-A-1";
-              }
-              {
-                name = "Messaging";
-                home_output = "HDMI-A-1";
-              }
-              {
-                name = "Develop";
-                home_output = "DP-3";
-              }
-              {
-                name = "Gaming";
-                home_output = "DP-3";
-              }
-              {
-                name = "Other";
-                home_output = "DP-3";
-              }
-            ];
           };
         };
       };

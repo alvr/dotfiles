@@ -30,7 +30,7 @@
       ];
     };
 
-    homeManager.noctalia = { config, ... }: {
+    homeManager.noctalia = { config, pkgs, ... }: {
       imports = [ inputs.noctalia.homeModules.default ];
 
       programs.noctalia = {
@@ -46,18 +46,27 @@
             Banner = {
               start = [
                 "bar"
-                "vicinae-launcher"
-                "wallpaper"
                 "workspaces"
+                "mail"
+              ];
+
+              end = [
+                "media"
+                "tray"
+                "notifications"
+                "network"
+                "volume"
+                "ampere"
+                "control-center"
+                "session"
               ];
             };
           };
 
-          widget.vicinae-launcher = {
-            type = "custom_button";
-            glyph = "search";
-            tooltip = "Launcher (Vicinae)";
-            actions.left = "exec vicinae toggle";
+          widget = {
+            ampere.type = "crian/ampere:bar";
+            bar.type = "noctalia/umbriel-companion:bar";
+            mail.type = "mdj2812/thunderbird-companion:mail";
           };
 
           calendar = {
@@ -152,9 +161,10 @@
             temperature_night = 4200;
           };
 
-          plugin_settings."noctalia/umbriel-companion".panel_layer = "overlay";
-
           plugins.enabled = [
+            "barrulus/umbriel-shaders"
+            "crian/ampere"
+            "mdj2812/thunderbird-companion"
             "noctalia/bitwarden"
             "noctalia/mpvpaper"
             "noctalia/screen_recorder"
@@ -164,8 +174,19 @@
             "noctalia/wallpaper_depth"
           ];
 
+          plugin_settings = {
+            "noctalia/umbriel-companion".panel_layer = "overlay";
+            "mdj2812/thunderbird-companion".thunderbird_command = "betterbird";
+          };
+
           shell = {
             font_family = config.stylix.fonts.sansSerif.name;
+
+            avatar_path = "${pkgs.fetchurl {
+              url = "https://alvr.dev/images/alvr.webp";
+              hash = "sha256-9AiJnPFu5Zlu8E1upLHCRGanPmbQJCYnQILIRo0AHi8=";
+            }}";
+
             greeter_sync.auto_sync = true;
             polkit_agent = true;
             screen_time_enabled = true;
@@ -194,34 +215,35 @@
                 "gtk4"
                 "ghostty"
                 "kcolorscheme"
+                "luciole"
                 "qt"
                 "umbriel"
               ];
 
               community_ids = [
+                "betterbird"
+                "brave-origin"
+                "chromium-based"
+                "cosmic"
+                "discord"
+                "eza"
+                "fzf"
+                "herdr-app"
+                "herdr"
+                "heroiclauncher"
+                "neovim"
+                "obsidian"
                 "opencode"
                 "pi-agent"
                 "spotifast"
-                "brave-origin"
-                "zen-browser"
-                "discord"
-                "telegram"
-                "zapfast"
-                "neovim"
-                "obsidian"
-                "vscode"
-                "zed"
-                "heroiclauncher"
                 "steam"
+                "telegram"
                 "vicinae"
-                "betterbird"
-                "chromium-based"
-                "cosmic"
-                "bat"
-                "fzf"
-                "herdr"
-                "herdr-app"
+                "vscode"
                 "yazi"
+                "zapfast"
+                "zed"
+                "zen-browser"
               ];
             };
           };
@@ -231,8 +253,6 @@
             transition_on_startup = true;
             automation.enabled = true;
           };
-
-          widget.bar.type = "noctalia/umbriel-companion:bar";
         };
       };
     };

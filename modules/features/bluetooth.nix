@@ -12,8 +12,6 @@
       };
     };
 
-    services.blueman.enable = true;
-
     dot = self.lib.mkIfSystemPersistence config {
       system.persistence.directories = [ "/var/lib/bluetooth" ];
     };
