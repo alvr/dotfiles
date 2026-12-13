@@ -50,9 +50,9 @@
     "type": "github",
     "owner": "nix-community",
     "repo": "autofirma-nix",
-    "rev": "79ab0e4832410c09d5f22fd5a0788a93c80bf042",
-    "narHash": "sha256-dvS7Mbx6iKwmsIjTCQs+g4u2eEckCqmsSD7OzEjohVA=",
-    "lastModified": 1796049205,
+    "rev": "2b0ce08adeb15681061943aac32be936183731be",
+    "narHash": "sha256-xZVi+/XcrNwOINKZpnx5LUDObLzY2KVPU0RgR6HGF0w=",
+    "lastModified": 1796133432,
     "public": true
   },
   "betterbird": {
