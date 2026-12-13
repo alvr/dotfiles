@@ -46,6 +46,9 @@
       };
     };
 
+    environment.etc."brave/policies/managed/nextdns-ca.json".source =
+      "${pkgs.nextdns-ca}/share/nextdns/chromium-policy.json";
+
     # Noctalia's brave-origin template expects this file to exist with user
     # ownership so it can inject the generated palette at runtime.
     systemd.tmpfiles.settings."10-noctalia-brave"."/etc/brave/policies/managed/noctalia-color.json".f =

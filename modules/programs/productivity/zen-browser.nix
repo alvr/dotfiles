@@ -23,7 +23,7 @@ let
   };
 in
 {
-  flake.modules.homeManager.zen-browser = {
+  flake.modules.homeManager.zen-browser = { pkgs, ... }: {
     imports = [ inputs.zen-browser.homeModules.default ];
 
     xdg.mimeApps.defaultApplications = {
@@ -54,6 +54,8 @@ in
           installation_mode = "force_installed";
           install_url = "https://addons.mozilla.org/firefox/downloads/latest/${slug}/latest.xpi";
         }) extensions;
+
+        Certificates.Install = [ "${pkgs.nextdns-ca}/share/nextdns/ca.pem" ];
       };
 
       profiles.default = {

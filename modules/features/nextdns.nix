@@ -1,6 +1,10 @@
 {
   flake.modules.nixos.nextdns =
-    { config, lib, ... }:
+    {
+      config,
+      lib,
+      ...
+    }:
     let
       cfg = config.dot.services.nextdns;
       internalDomains = lib.attrByPath [ "dot" "services" "tailscale" "internalDomains" ] [ ] config;
