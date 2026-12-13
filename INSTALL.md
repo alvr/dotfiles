@@ -91,7 +91,7 @@ Disk layout is fully declarative in `disko-config.nix` and the install **erases 
    ```
    **Always use `/dev/disk/by-id/...` paths**, never `/dev/sdX` — enumeration order changes between boots.
 2. Write `flake.diskoConfigurations.<host>` to match. Existing layouts:
-   - `leviathan`: GPT → EFI + btrfs subvolumes (`@`, `@nix`, `@home`, `@/.snapshots`, …) + snapper.
+   - `leviathan`: GPT → EFI + btrfs subvolumes (`@`, `@nix`, `@home`, `@/.snapshots`, …) + snapper; second NVMe with ext4 `/mnt/Juegos`.
    - `apeiron`: `tmpfs` root, EFI + LVM PV per disk, VGs for `/nix`, `/nix/persist` and the mergerfs `/data` pool.
 3. Sanity checks before booting the installer:
    ```sh

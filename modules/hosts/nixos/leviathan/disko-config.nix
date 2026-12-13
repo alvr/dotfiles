@@ -8,7 +8,7 @@
     disko.enableConfig = true;
 
     disko.devices = {
-      disk.nvme0 = {
+      disk.system = {
         device = "/dev/disk/by-id/nvme-Samsung_SSD_990_PRO_1TB_S6Z1NU0X232411Y";
         type = "disk";
         content = {
@@ -118,6 +118,35 @@
                     ];
                   };
                 };
+              };
+            };
+          };
+        };
+      };
+
+      disk.games = {
+        device = "/dev/disk/by-id/nvme-Sabrent_0385070B175D88363123";
+        type = "disk";
+        content = {
+          type = "gpt";
+          partitions = {
+            games = {
+              size = "100%";
+              content = {
+                type = "filesystem";
+                format = "ext4";
+                mountpoint = "/mnt/Juegos";
+                mountOptions = [
+                  "noatime"
+                  "nofail"
+                  "x-gvfs-show"
+                ];
+                extraArgs = [
+                  "-L"
+                  "Juegos"
+                  "-m"
+                  "1"
+                ];
               };
             };
           };

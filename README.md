@@ -63,7 +63,7 @@ AI tooling shares one definition across harnesses (`modules/programs/ai/`): `mcp
 | Host | Role | System | Boot & Storage | Description |
 | --- | --- | --- | --- | --- |
 | `apeiron` | `server` | `x86_64-linux` | `systemd-boot` (`cachyos-server`), `disko` `tmpfs` `/` + `impermanence` + dual-NVMe LVM (`mergerfs` `/data`) | Self-hosted services across automation, networking, databases, development, media, monitoring, productivity, and security. Deployed remotely with `deploy-rs`. |
-| `leviathan` | `desktop` | `x86_64-linux` | `limine` (`cachyos-lto-znver4`), `disko` `btrfs` subvolumes + `snapper` snapshots | Daily driver workstation: Umbriel/Noctalia Wayland desktop, gaming, AI, development tooling, and CLI environment. |
+| `leviathan` | `desktop` | `x86_64-linux` | `limine` (`cachyos-lto-znver4`), `disko` `btrfs` subvolumes + `snapper` snapshots + ext4 `/mnt/Juegos` | Daily driver workstation: Umbriel/Noctalia Wayland desktop, gaming, AI, development tooling, and CLI environment. |
 
 Both active hosts run `x86_64-linux`. `nix-darwin` module scaffolding exists across `modules/`, and an `installer` ISO configuration lives under `modules/hosts/nixos/installer/`, though no Darwin host is currently configured.
 
