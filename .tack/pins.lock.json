@@ -30,6 +30,7 @@
     "skills-kotlin": "github:Kotlin/kotlin-agent-skills",
     "skills-mattpocock": "github:mattpocock/skills",
     "skills-ponytail": "github:DietrichGebert/ponytail",
+    "skills-superpowers": "github:obra/superpowers",
     "sops-nix": "github:Mic92/sops-nix",
     "stylix": "github:nix-community/stylix",
     "systems": "github:nix-systems/default",
@@ -309,6 +310,19 @@
     "archive": {
       "hash": "sha256-X4bkk3BylSQSzW/ZSfgRGLNtCkxJ/QinHOUsMqcdKQ4=",
       "outHash": "sha256-9fd6MBDWvnmGCBWobBN/zCC9lHCHJAzTqonJedC9IMU="
+    },
+    "public": true
+  },
+  "skills-superpowers": {
+    "type": "github",
+    "owner": "obra",
+    "repo": "superpowers",
+    "rev": "522986dabe61efd8bee711a6ffe30df679cf6195",
+    "narHash": "sha256-uAzQlxQtuWLyT1XQqm/NOSzkT5TXpQgWLH+tUWMiXSM=",
+    "lastModified": 1797033615,
+    "archive": {
+      "hash": "sha256-tFyfyV3O4/G7rWsQLKzDROdeAZqtOO0UUpExk6nOLNc=",
+      "outHash": "sha256-VX6AqyFqjtQm5WXUtqno43yoi5zboGop99T50m+mt9o="
     },
     "public": true
   },
