@@ -56,7 +56,7 @@ Files such as a host's `boot.nix`, `filesystem.nix`, and `hardware.nix` contribu
 
 The `deployable` feature tags a configuration for automatic inclusion in `flake.deploy.nodes`. It derives the address and SSH settings from `dot.host` (connecting as `root` via key-only auth), with a remote-build `system` profile (`server` group) and a local-build `bootstrap` profile (`bootstrap` group). The server role asserts that a domain, SSH keys, and a static IPv4 address are configured.
 
-AI tooling shares one definition across harnesses (`modules/programs/ai/`): `mcp.nix` declares all MCP servers once via Home Manager's `programs.mcp` registry — OpenCode consumes it natively, Pi through a generated `~/.pi/agent/mcp.json`, Zed through `enableMcpIntegration` (including the hosted Kotlin documentation server, `kotlinlang`). `skills.nix` auto-discovers every flake input named `skills-*` (e.g. `skills-android`, `skills-kotlin`), builds them with `agent-skills-nix`, and installs them under `~/.agents/skills/` for any agent that reads the shared directory. The bundle keeps each source's own nesting, so it is flattened to one symlink per skill: Zed only discovers direct children of the skills root, while Pi and OpenCode also accept the flat layout. Adding a harness or skill source is an adapter/input, not a duplicate config.
+AI tooling shares one definition across harnesses (`modules/programs/ai/`): `mcp.nix` declares all MCP servers once via Home Manager's `programs.mcp` registry — OpenCode consumes it natively, Pi through a generated `~/.pi/agent/mcp.json`, Zed through `enableMcpIntegration` (including the hosted Kotlin documentation server, `kotlinlang`). `catalog.nix` is the single list of shared skill sources and harness plugins. `skills.nix` builds the selected `skills-*` inputs with `agent-skills-nix` and installs them under `~/.agents/skills/` for any agent that reads the shared directory; the bundle keeps each source's own nesting, so it is flattened to one symlink per skill. Plugins are consumed directly from the pinned `skills-*` inputs and installed through each agent's native declarative config: `programs.pi-coding-agent.settings.packages` in `pi.nix` and `programs.opencode.settings.plugins` in `opencode.nix`. Plugin-owned skills stay with their plugins and are excluded from the shared skill catalog.
 
 ## Hosts
 
@@ -98,6 +98,7 @@ Defined in `modules/hosts/nixos/leviathan/` (`default.nix`, `configuration.nix`,
   - **System-only program categories**: `gaming`, `hardware`, `vpn`
   - **Home Manager baseline & features**: `base`, `sops`, `theming`
 - **Host-specific features**: `wifi`; program categories are inherited from the role, not added by this host.
+- **NextDNS CA**: the pinned NextDNS root CA from `packages/nextdns-ca.nix` is trusted only by desktop browsers (Brave via `CACertificates`, Zen via Firefox `Certificates.Install`); servers and non-browser clients keep the stock CA set.
 - **Theming**: Noctalia drives desktop theming by default, while `theming` wires Stylix (`autoEnable = false`) to style targets without Noctalia templates or with Home Manager-managed configs (`limine`, `starship`, `lazygit`, `jjui`, `mpv`, `ncspot`), and pushes the Stylix fonts into fontconfig, GTK and `kdeglobals`.
 - **Credentials**: `oo7` provides a PAM-unlocked `org.freedesktop.secrets` keyring (`login` and `greetd`) for `bitwarden-desktop`, Noctalia, and `gitFull` (`libsecret`), while `rbw` (using `pinentry-qt`) and `bitwarden-desktop` authenticate to `https://vault.alvr.dev` over OIDC SSO (`SSO_ONLY = true`).
 - **Storage & deployment**: single-NVMe Btrfs subvolumes, root/home Snapper snapshots, monthly Btrfs scrubbing, and additional ext4/XFS data mounts. Rebuilt locally with `just apply`; no deploy-rs node is configured.
@@ -160,7 +161,7 @@ Defined in `modules/hosts/nixos/leviathan/` (`default.nix`, `configuration.nix`,
 │   │   └── security/
 │   └── tools/           # disko, pkgs-by-name, schemas, treefmt
 │       └── shells/      # dev-nix development shell
-├── packages/            # pkgs-by-name input; currently only .gitkeep, no local packages
+├── packages/            # pkgs-by-name input: local packages (audio-sink-cycle, nextdns-ca)
 ├── secrets/             # sops-encrypted secrets (tack `fetch` pin)
 │   ├── apeiron/
 │   │   └── services/    # service-specific encrypted files

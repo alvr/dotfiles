@@ -33,7 +33,7 @@ in
           postgresql = {
             enable = true;
             ensureDatabases = cfg.databases;
-            package = pkgs.postgresql_18;
+            package = pkgs.postgresql_19;
             authentication = pkgs.lib.mkOverride 10 ''
               # type    database    DBuser    origin-address    auth-method
                 local   all         all                         peer
