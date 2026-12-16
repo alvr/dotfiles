@@ -1,4 +1,4 @@
-{ inputs, ... }:
+{ inputs, self, ... }:
 {
   flake.modules.nixos.mariadb =
     {
@@ -9,6 +9,7 @@
     }:
     let
       cfg = config.dot.services.mariadb;
+      persistRoot = self.consts.paths.persistRoot;
       mariadbPackage = pkgs.mariadb_118;
 
       databasesWithPassword = builtins.filter (db: db.passwordFile != null) cfg.databases;
@@ -91,7 +92,7 @@
           prometheus.scrape.mysqld = lib.mkIf config.services.prometheus.enable {
             inherit (config.services.prometheus.exporters.mysqld) port;
           };
-          restic.exclude = [ "/nix/persist/var/lib/mysql" ];
+          restic.exclude = [ "${persistRoot}/var/lib/mysql" ];
         };
 
         dot.system.persistence.directories = [

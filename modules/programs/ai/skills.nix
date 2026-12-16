@@ -1,7 +1,4 @@
-{ inputs, lib, ... }:
-let
-  skillInputs = lib.filterAttrs (name: _: lib.hasPrefix "skills-" name) inputs;
-in
+{ inputs, self, ... }:
 {
   flake.modules.homeManager.ai-skills =
     {
@@ -35,14 +32,19 @@ in
       programs.agent-skills = {
         enable = true;
 
-        sources = lib.mapAttrs' (
-          name: source:
-          lib.nameValuePair (lib.removePrefix "skills-" name) {
-            path = source;
-            subdir = if builtins.pathExists "${source}/skills" then "skills" else ".";
-            idPrefix = lib.removePrefix "skills-" name;
-          }
-        ) skillInputs;
+        sources = lib.listToAttrs (
+          map (
+            name:
+            let
+              source = inputs."skills-${name}";
+            in
+            lib.nameValuePair name {
+              path = source;
+              subdir = if builtins.pathExists "${source}/skills" then "skills" else ".";
+              idPrefix = name;
+            }
+          ) self.consts.ai.skills
+        );
 
         skills.enableAll = true;
 

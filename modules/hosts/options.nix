@@ -1,4 +1,4 @@
-{ lib, ... }:
+{ lib, self, ... }:
 let
   ipv4Type = lib.types.submodule {
     options = {
@@ -55,6 +55,10 @@ let
           domain = lib.mkOption {
             type = lib.types.nullOr lib.types.str;
             default = null;
+            description = ''
+              Public base domain for services hosted on this server. Intended
+              for server hosts; non-server hosts leave it unset.
+            '';
           };
           subnet = lib.mkOption {
             type = lib.types.str;
@@ -105,13 +109,15 @@ let
         options = {
           alias = lib.mkOption {
             type = lib.types.str;
-            default = "alvr";
+            default = self.consts.identity.user.alias;
           };
           email = lib.mkOption {
             type = lib.types.str;
+            default = self.consts.identity.user.email;
           };
           name = lib.mkOption {
             type = lib.types.str;
+            default = self.consts.identity.user.name;
           };
           sshKeys = lib.mkOption {
             type = lib.types.listOf lib.types.str;

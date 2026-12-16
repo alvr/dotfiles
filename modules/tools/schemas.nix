@@ -1,6 +1,17 @@
 { inputs, ... }:
 {
   flake.schemas = inputs.flake-schemas.exportedSchemas // {
+    consts = {
+      version = 1;
+      doc = "The `consts` flake output contains immutable flake-wide constants.";
+      inventory = output: {
+        children = builtins.mapAttrs (_name: value: {
+          what = "flake constant";
+          evalChecks.isConstant = !builtins.isFunction value;
+        }) output;
+      };
+    };
+
     deploy = {
       version = 1;
       doc = "The `deploy` flake output contains deploy-rs deployment targets.";

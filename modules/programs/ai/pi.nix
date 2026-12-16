@@ -1,3 +1,4 @@
+{ inputs, self, ... }:
 {
   flake.modules.homeManager.pi =
     {
@@ -7,7 +8,17 @@
       ...
     }:
     {
-      programs.pi-coding-agent.enable = true;
+      programs.pi-coding-agent = {
+        enable = true;
+
+        settings = {
+          theme = "noctalia";
+          defaultProvider = "opencode-go";
+          defaultModel = "deepseek-v4.1-flash";
+          hideThinkingBlock = false;
+          packages = map (name: inputs."skills-${name}") self.consts.ai.plugins;
+        };
+      };
 
       home.file."${config.programs.pi-coding-agent.configDir}/mcp.json" =
         lib.mkIf (config.programs.mcp.enable && config.programs.mcp.servers != { })

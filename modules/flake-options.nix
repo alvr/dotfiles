@@ -21,5 +21,10 @@
       type = lib.types.lazyAttrsOf lib.types.raw;
       default = { };
     };
+
+    consts = lib.mkOption {
+      type = lib.types.lazyAttrsOf lib.types.raw;
+      default = { };
+    };
   };
 }

@@ -48,7 +48,7 @@
             signingkey = mkSign signingKey;
           };
 
-          credential."https://git.alvr.dev".helper = "${self.lib.mkGitCredential {
+          credential."https://git.${self.consts.identity.domain}".helper = "${self.lib.mkGitCredential {
             inherit pkgs;
             user = config.dot.host.user.alias;
             secret = config.sops.secrets."git-tokens/git-alvr-dev".path;

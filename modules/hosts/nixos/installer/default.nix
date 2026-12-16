@@ -6,6 +6,7 @@
 }:
 let
   installerSystem = "x86_64-linux";
+  caches = self.consts.caches;
 
   hosts = lib.filterAttrs (name: _: name != "installer") self.nixosConfigurations;
 
@@ -39,7 +40,7 @@ in
       "${inputs.nixpkgs}/nixos/modules/installer/cd-dvd/installation-cd-minimal.nix"
       {
         boot.zfs.forceImportRoot = false;
-        console.keyMap = "es";
+        console.keyMap = self.consts.locale.keyMap;
         environment.systemPackages = [ self.packages.${installerSystem}.install-host ];
 
         networking = {
@@ -52,22 +53,28 @@ in
             "nix-command"
             "flakes"
           ];
-          substituters = [
-            "https://cache.nixos.org"
-            "https://nyx-cache.chaotic.cx"
-            "https://nix-community.cachix.org"
-            "https://noctalia.cachix.org"
-            "https://umbriel.cachix.org"
-            "https://wvhulle.cachix.org"
-          ];
-          trusted-public-keys = [
-            "cache.nixos.org-1:6NCHdD59X431o0gWypbMrAURkbJ16ZPMQFGspcDShjY="
-            "nyx-cache.chaotic.cx:dJxTrgMC3V3cFfyIiBQDQorG6k1LsqurH/srpMSq7qk="
-            "nix-community.cachix.org-1:mB9FSh9qf2dCimDSUo8Zy7bkq5CX+/rkCWyvRCYg3Fs="
-            "noctalia.cachix.org-1:pCOR47nnMEo5thcxNDtzWpOxNFQsBRglJzxWPp3dkU4="
-            "umbriel.cachix.org-1:JfNq/2yg2S6D6z4Z2dVSZrZlDPQTKtexB6GAVLD98nw="
-            "wvhulle.cachix.org-1:heXx8DZMiRsKUx6l1TxNoF+Nmtmz66QEdsonQzc1ir0="
-          ];
+          substituters = map (cache: cache.url) (
+            with caches;
+            [
+              nixos
+              chaotic
+              nixCommunity
+              noctalia
+              umbriel
+              bootvine
+            ]
+          );
+          trusted-public-keys = map (cache: cache.key) (
+            with caches;
+            [
+              nixos
+              chaotic
+              nixCommunity
+              noctalia
+              umbriel
+              bootvine
+            ]
+          );
         };
 
         nixpkgs = {

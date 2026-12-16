@@ -1,4 +1,7 @@
-{ inputs, ... }:
+{ inputs, self, ... }:
+let
+  persistRoot = self.consts.paths.persistRoot;
+in
 {
   flake.modules = {
     nixos.impermanence =
@@ -30,7 +33,7 @@
           };
         };
 
-        config.environment.persistence."/nix/persist" = {
+        config.environment.persistence.${persistRoot} = {
           hideMounts = true;
 
           directories = [
@@ -79,7 +82,7 @@
           };
         };
 
-        config.home.persistence."/nix/persist" = {
+        config.home.persistence.${persistRoot} = {
           inherit (cfg) directories files;
         };
       };

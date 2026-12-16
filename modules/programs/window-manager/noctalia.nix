@@ -1,14 +1,12 @@
-{ inputs, ... }:
+{ inputs, self, ... }:
 {
   flake.modules = {
     nixos.noctalia = { pkgs, ... }: {
       imports = [ inputs.noctalia.nixosModules.default ];
 
       nix.settings = {
-        extra-substituters = [ "https://noctalia.cachix.org" ];
-        extra-trusted-public-keys = [
-          "noctalia.cachix.org-1:pCOR47nnMEo5thcxNDtzWpOxNFQsBRglJzxWPp3dkU4="
-        ];
+        extra-substituters = [ self.consts.caches.noctalia.url ];
+        extra-trusted-public-keys = [ self.consts.caches.noctalia.key ];
       };
 
       programs.noctalia = {

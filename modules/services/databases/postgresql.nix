@@ -1,4 +1,4 @@
-{ inputs, ... }:
+{ inputs, self, ... }:
 let
   passwordInitSql = passwordFile: ''
     SELECT format('ALTER ROLE postgres WITH PASSWORD %L', pg_read_file('${passwordFile}'))
@@ -15,6 +15,7 @@ in
     }:
     let
       cfg = config.dot.services.postgresql;
+      persistRoot = self.consts.paths.persistRoot;
     in
     {
       options.dot.services.postgresql = {
@@ -64,7 +65,7 @@ in
             prometheus.scrape.postgres = lib.mkIf config.services.prometheus.enable {
               inherit (config.services.prometheus.exporters.postgres) port;
             };
-            restic.exclude = [ "/nix/persist/var/lib/postgresql" ];
+            restic.exclude = [ "${persistRoot}/var/lib/postgresql" ];
           };
 
           system.persistence.directories = [

@@ -1,3 +1,4 @@
+{ self, ... }:
 {
   flake.modules.homeManager.bitwarden = { config, pkgs, ... }: {
     home.packages = with pkgs; [
@@ -11,7 +12,7 @@
       enable = true;
 
       settings = {
-        base_url = "https://vault.alvr.dev";
+        base_url = "https://vault.${self.consts.identity.domain}";
         email = config.dot.host.user.email;
         pinentry = pkgs.pinentry-qt;
         sso_id = "vaultwarden";

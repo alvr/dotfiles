@@ -1,4 +1,4 @@
-{ inputs, ... }:
+{ inputs, self, ... }:
 {
   flake.modules.nixos.forgejo =
     {
@@ -11,6 +11,7 @@
       port = 5245;
       url = "${subdomain}.${config.dot.host.network.domain}";
       runnerCachePort = port + 20;
+      persistRoot = self.consts.paths.persistRoot;
     in
     {
       services = {
@@ -128,7 +129,7 @@
       dot.services = {
         cloudflared.subdomains = [ subdomain ];
         postgresql.databases = [ "forgejo" ];
-        restic.exclude = [ "/nix/persist/var/lib/private/forgejo-runner" ];
+        restic.exclude = [ "${persistRoot}/var/lib/private/forgejo-runner" ];
         nginx.hosts = [
           {
             inherit subdomain port;

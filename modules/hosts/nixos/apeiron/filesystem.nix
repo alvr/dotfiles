@@ -1,11 +1,15 @@
+{ self, ... }:
 {
   flake.modules.nixos.apeiron =
     { config, pkgs, ... }:
+    let
+      persistRoot = self.consts.paths.persistRoot;
+    in
     {
       environment.systemPackages = [ pkgs.mergerfs ];
 
       systemd.tmpfiles.rules = [
-        "d /nix/persist/dotfiles 0755 ${config.dot.host.user.alias} users -"
+        "d ${persistRoot}/dotfiles 0755 ${config.dot.host.user.alias} users -"
       ];
 
       fileSystems = {
@@ -37,7 +41,7 @@
         };
 
         "/etc/nixos" = {
-          device = "/nix/persist/dotfiles";
+          device = "${persistRoot}/dotfiles";
           fsType = "none";
           options = [
             "bind"
@@ -46,7 +50,7 @@
           ];
         };
 
-        "/nix/persist".neededForBoot = true;
+        "${persistRoot}".neededForBoot = true;
       };
     };
 }

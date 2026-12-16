@@ -4,6 +4,7 @@
     { config, lib, ... }:
     let
       cfg = config.dot.services.podman;
+      persistRoot = self.consts.paths.persistRoot;
     in
     {
       options.dot.services.podman.storageDir = lib.mkOption {
@@ -11,7 +12,7 @@
         default = null;
         description = ''
           Where to keep podman images and container root filesystems instead of
-          the default /var/lib/containers, which lives on the small /nix/persist
+          the default /var/lib/containers, which lives on the small ${persistRoot}
           volume. It is bind mounted over /var/lib/containers rather than written
           into storage.conf as graphroot, because rootless podman also reads that
           file and would then try to create a root owned directory and fail. The
@@ -58,7 +59,7 @@
 
         dot = self.lib.mkIfSystemPersistence config (
           lib.mkIf (cfg.storageDir == null) {
-            services.restic.exclude = [ "/nix/persist/var/lib/containers" ];
+            services.restic.exclude = [ "${persistRoot}/var/lib/containers" ];
             system.persistence.directories = [ "/var/lib/containers" ];
           }
         );

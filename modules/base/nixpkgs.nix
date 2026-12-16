@@ -1,11 +1,12 @@
 { inputs, self, ... }:
 let
   overlay = self.overlays.default;
+  caches = self.consts.caches;
 
   commonNixpkgs = { config, ... }: {
     nix.settings = {
-      extra-substituters = [ "https://nyx-cache.chaotic.cx" ];
-      extra-trusted-public-keys = [ "nyx-cache.chaotic.cx:dJxTrgMC3V3cFfyIiBQDQorG6k1LsqurH/srpMSq7qk=" ];
+      extra-substituters = [ caches.chaotic.url ];
+      extra-trusted-public-keys = [ caches.chaotic.key ];
     };
 
     nixpkgs = {

@@ -1,3 +1,4 @@
+{ self, ... }:
 {
   flake.modules.nixos.noctalia-greeter = { config, ... }: {
     services.displayManager.noctalia-greeter = {
@@ -7,7 +8,7 @@
         session.default = "umbriel";
         output.name = "DP-3";
         keyboard = {
-          layout = "es";
+          layout = self.consts.locale.keyMap;
           options = "lv3:rwin_switch";
         };
       };

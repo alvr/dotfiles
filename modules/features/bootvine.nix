@@ -1,11 +1,11 @@
-{ inputs, ... }:
+{ inputs, self, ... }:
 {
   flake.modules.nixos.bootvine = {
     imports = [ inputs.bootvine.nixosModules.bootvine ];
 
     nix.settings = {
-      extra-substituters = [ "https://wvhulle.cachix.org" ];
-      extra-trusted-public-keys = [ "wvhulle.cachix.org-1:heXx8DZMiRsKUx6l1TxNoF+Nmtmz66QEdsonQzc1ir0=" ];
+      extra-substituters = [ self.consts.caches.bootvine.url ];
+      extra-trusted-public-keys = [ self.consts.caches.bootvine.key ];
     };
 
     services.bootvine.enable = true;

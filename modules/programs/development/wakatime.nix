@@ -1,4 +1,4 @@
-{ inputs, ... }:
+{ inputs, self, ... }:
 {
   flake.modules.homeManager.wakatime = { config, pkgs, ... }: {
     home.packages = [ pkgs.wakatime-cli ];
@@ -14,7 +14,7 @@
       content = ''
         [settings]
         api_key = ${config.sops.placeholder."wakatime/api-key"}
-        api_url = https://waka.alvr.dev/api
+        api_url = https://waka.${self.consts.identity.domain}/api
       '';
     };
   };

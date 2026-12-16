@@ -9,7 +9,7 @@
       settings.apeiron = {
         HostName = "192.168.1.200";
         Port = 1311;
-        User = "alvr";
+        User = self.consts.identity.user.alias;
         IdentityAgent = "~/.bitwarden-ssh-agent.sock";
       };
     };

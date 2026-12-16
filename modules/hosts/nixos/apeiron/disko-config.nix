@@ -1,4 +1,4 @@
-{ inputs, ... }:
+{ inputs, self, ... }:
 {
   flake.diskoConfigurations.apeiron = {
     imports = [
@@ -114,7 +114,7 @@
               content = {
                 type = "filesystem";
                 format = "ext4";
-                mountpoint = "/nix/persist";
+                mountpoint = self.consts.paths.persistRoot;
                 mountOptions = [ "noatime" ];
                 extraArgs = [
                   "-L"

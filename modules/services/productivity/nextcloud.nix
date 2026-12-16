@@ -1,4 +1,4 @@
-{ inputs, ... }:
+{ inputs, self, ... }:
 {
   flake.modules.nixos.nextcloud =
     {
@@ -81,7 +81,7 @@
           group = "nextcloud";
           user = "nextcloud";
           url = "https://${config.services.nextcloud.hostName}";
-          username = "alvr";
+          username = self.consts.identity.user.alias;
           passwordFile = config.sops.secrets."nextcloud/admin-pass".path;
         };
       };
@@ -141,9 +141,9 @@
             ];
             serviceConfig.ExecStartPost = [
               (pkgs.writeShellScript "nextcloud-create-admin" ''
-                if ! ${config.services.nextcloud.occ}/bin/nextcloud-occ user:info alvr >/dev/null 2>&1; then
+                if ! ${config.services.nextcloud.occ}/bin/nextcloud-occ user:info ${config.dot.host.user.alias} >/dev/null 2>&1; then
                   NC_PASS="$(<"$CREDENTIALS_DIRECTORY/adminpass")" \
-                    ${config.services.nextcloud.occ}/bin/nextcloud-occ user:add --password-from-env --group admin alvr
+                    ${config.services.nextcloud.occ}/bin/nextcloud-occ user:add --password-from-env --group admin ${config.dot.host.user.alias}
                 fi
               '')
             ];

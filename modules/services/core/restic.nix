@@ -1,4 +1,4 @@
-{ inputs, ... }:
+{ inputs, self, ... }:
 {
   flake.modules.nixos.restic =
     { config, lib, ... }:
@@ -6,6 +6,7 @@
       cfg = config.dot.services.restic;
 
       destinations = [ "mega" ];
+      persistRoot = self.consts.paths.persistRoot;
 
       mkBackup = name: {
         initialize = true;
@@ -16,16 +17,16 @@
 
         paths = [
           "/data/backups"
-          "/nix/persist"
+          persistRoot
         ]
         ++ cfg.include;
 
         exclude = [
-          "/nix/persist/dotfiles"
-          "/nix/persist/lost+found"
-          "/nix/persist/var/lib/systemd"
-          "/nix/persist/var/log"
-          "/nix/persist/home/*/.config/sops/age"
+          "${persistRoot}/dotfiles"
+          "${persistRoot}/lost+found"
+          "${persistRoot}/var/lib/systemd"
+          "${persistRoot}/var/log"
+          "${persistRoot}/home/*/.config/sops/age"
         ]
         ++ cfg.exclude;
 

@@ -1,26 +1,31 @@
 { self, ... }:
 {
-  flake.modules.nixos.base = { config, lib, ... }: {
-    time.timeZone = "Europe/Madrid";
+  flake.modules.nixos.base =
+    { config, lib, ... }:
+    let
+      locale = self.consts.locale;
+    in
+    {
+      time.timeZone = locale.timeZone;
 
-    i18n.defaultLocale = "es_ES.UTF-8";
-    i18n.extraLocaleSettings = {
-      LC_ADDRESS = "es_ES.UTF-8";
-      LC_IDENTIFICATION = "es_ES.UTF-8";
-      LC_MEASUREMENT = "es_ES.UTF-8";
-      LC_MONETARY = "es_ES.UTF-8";
-      LC_NAME = "es_ES.UTF-8";
-      LC_NUMERIC = "es_ES.UTF-8";
-      LC_PAPER = "es_ES.UTF-8";
-      LC_TELEPHONE = "es_ES.UTF-8";
-      LC_TIME = "es_ES.UTF-8";
+      i18n.defaultLocale = locale.defaultLocale;
+      i18n.extraLocaleSettings = lib.genAttrs [
+        "LC_ADDRESS"
+        "LC_IDENTIFICATION"
+        "LC_MEASUREMENT"
+        "LC_MONETARY"
+        "LC_NAME"
+        "LC_NUMERIC"
+        "LC_PAPER"
+        "LC_TELEPHONE"
+        "LC_TIME"
+      ] (_: locale.defaultLocale);
+
+      services.xserver.xkb = lib.mkIf (self.lib.isDesktop config) {
+        layout = locale.keyMap;
+        variant = "";
+      };
+
+      console.keyMap = locale.keyMap;
     };
-
-    services.xserver.xkb = lib.mkIf (self.lib.isDesktop config) {
-      layout = "es";
-      variant = "";
-    };
-
-    console.keyMap = "es";
-  };
 }
