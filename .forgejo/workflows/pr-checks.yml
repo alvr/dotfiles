@@ -16,5 +16,8 @@ jobs:
         with:
           github-access-token: ${{ secrets.GH_TOKEN }}
 
+      - name: Resolve evaluation-time dependencies
+        uses: ./.forgejo/actions/resolve-eval-inputs
+
       - name: Run flake check
         run: nix flake check --no-build

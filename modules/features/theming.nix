@@ -25,7 +25,7 @@
           enable = true;
           autoEnable = lib.mkDefault false;
           polarity = "dark";
-          base16Scheme = "${pkgs.base16-schemes}/share/themes/catppuccin-mocha.yaml";
+          base16Scheme = "${config.stylix.inputs.tinted-schemes}/base16/catppuccin-mocha.yaml";
 
           fonts = {
             sansSerif = {

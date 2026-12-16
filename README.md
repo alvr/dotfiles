@@ -97,19 +97,19 @@ Defined in `modules/hosts/nixos/leviathan/` (`default.nix`, `configuration.nix`,
   - **Shared program categories (NixOS + Home Manager)**: `ai`, `cli`, `development`, `messaging`, `productivity`, `window-manager`
   - **System-only program categories**: `gaming`, `hardware`, `vpn`
   - **Home Manager baseline & features**: `base`, `sops`, `theming`
-- **Host-specific features**: `wifi`; program categories are inherited from the role, not added by this host.
+- **Host-specific features**: `wifi`; host-specific programs: `archisteamfarm` (disabled in the VM variant, whose secrets are host-scoped).
 - **NextDNS CA**: the pinned NextDNS root CA from `packages/nextdns-ca.nix` is trusted only by desktop browsers (Brave via `CACertificates`, Zen via Firefox `Certificates.Install`); servers and non-browser clients keep the stock CA set.
 - **Theming**: Noctalia drives desktop theming by default, while `theming` wires Stylix (`autoEnable = false`) to style targets without Noctalia templates or with Home Manager-managed configs (`limine`, `starship`, `lazygit`, `jjui`, `mpv`, `ncspot`), and pushes the Stylix fonts into fontconfig, GTK and `kdeglobals`.
 - **Credentials**: `oo7` provides a PAM-unlocked `org.freedesktop.secrets` keyring (`login` and `greetd`) for `bitwarden-desktop`, Noctalia, and `gitFull` (`libsecret`), while `rbw` (using `pinentry-qt`) and `bitwarden-desktop` authenticate to `https://vault.alvr.dev` over OIDC SSO (`SSO_ONLY = true`).
-- **Storage & deployment**: single-NVMe Btrfs subvolumes, root/home Snapper snapshots, monthly Btrfs scrubbing, and additional ext4/XFS data mounts. Rebuilt locally with `just apply`; no deploy-rs node is configured.
+- **Storage & deployment**: dual-NVMe — Btrfs subvolumes on the system disk and ext4 `/mnt/Juegos` on the games disk — root/home Snapper snapshots, monthly Btrfs scrubbing, and additional ext4 data mounts. Rebuilt locally with `just apply`; no deploy-rs node is configured.
 - **Hardware**: AMD CPU and NVIDIA open driver (`nvidia_cachyos`); the VM variant removes the NVIDIA driver.
 - **Enabled program categories (`modules/programs/`, combined system/user inventory)**:
   - **Window Manager (`window-manager`)**: `umbriel`, `noctalia`, `noctalia-greeter`, `vicinae`, and `file-manager` (Luciole, PhotoQt)
   - **CLI (`cli`)**: `fish`, `starship`, `yazi`, `zoxide`, `fzf`, `ripgrep`, `fd`, `eza`, `bat`, `delta`, `btop`
   - **Development (`development`)**: `git`, `jujutsu`, `gh`, `direnv`, `nvchad`, `zed`, `vscodium`, `jetbrains-toolbox`, `jadx`, `android-studio`
   - **AI (`ai`)**: `opencode` (system + HM), `pi` and `herdr`, plus the shared `ai-mcp`/`ai-skills` Home Manager modules
-  - **Productivity (`productivity`)**: `ghostty`, `zen-browser`, `brave-browser`, `obsidian`, `bitwarden`, `betterbird`, `mpv`, `music`, `transmission`, `nextcloud-client`, `obs-studio`, `x-craft`. `autofirma` exists but is excluded from the category imports because of a stale dependency hash.
-  - **Gaming (`gaming`)**: `steam`, `gaming-clients`, `wine` (WoW64, Wayland), `amethyst`, `azahar`, `ryubing`, `hytale`, `coolercontrol`, `goverlay`, `openrgb`
+  - **Productivity (`productivity`)**: `ghostty`, `zen-browser`, `brave-browser`, `obsidian`, `bitwarden`, `betterbird`, `mpv`, `music`, `transmission`, `nextcloud-client`, `obs-studio`, `x-craft`, `autofirma`
+  - **Gaming (`gaming`)**: `steam`, `gaming-clients`, `wine` (WoW64, Wayland), `amethyst`, `azahar`, `ryubing`, `hytale`, `coolercontrol`, `goverlay`, `openrgb` (`archisteamfarm` is host-specific to `leviathan`, not part of the category)
   - **Messaging (`messaging`)**: `equibop` (Discord client), `telegram`, `whatsapp`
   - **Hardware (`hardware`)**: `fwupd`, `openlogi`
   - **VPN (`vpn`)**: `cloudflare-warp`, `tailscale-client`

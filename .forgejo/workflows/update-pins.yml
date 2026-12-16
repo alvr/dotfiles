@@ -16,6 +16,7 @@ jobs:
           token: ${{ secrets.FORGE_TOKEN }}
 
       - name: Setup Nix
+        id: setup-nix
         uses: ./.forgejo/actions/setup-nix
         with:
           github-access-token: ${{ secrets.GH_TOKEN }}
@@ -42,11 +43,28 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GH_TOKEN }}
         run: nix run nixpkgs#tack -- update
 
+      - name: Resolve evaluation-time dependencies
+        uses: ./.forgejo/actions/resolve-eval-inputs
+
       - name: Run flake check
         run: nix flake check --no-build
 
+      - name: Cache key
+        id: cache-key
+        run: echo "key=nix-$(jq -r '.determinate.version' .tack/pins.lock.json)-$(( $(date -u +%s) / 1209600 ))" >> "$GITHUB_OUTPUT"
+
+      - name: Save Nix cache
+        if: github.ref == 'refs/heads/main' && steps.setup-nix.outputs.cache-outcome == 'success' && (steps.setup-nix.outputs.cache-hit != 'true' || steps.setup-nix.outputs.cache-primary-key != steps.cache-key.outputs.key)
+        continue-on-error: true
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            /nix
+            ~/.cache/nix
+          key: ${{ steps.cache-key.outputs.key }}
+
       - name: Commit and push changes
-        uses: stefanzweifel/git-auto-commit-action@d0b01107b5db882071f96de5dd4b54961ea93f4c # v7.2.1
+        uses: stefanzweifel/git-auto-commit-action@ba8f12b1ba51822476f48735ae8e6308bd9f8be6 # v7.3.1
         env:
           FORGE_TOKEN: ${{ secrets.FORGE_TOKEN }}
         with:

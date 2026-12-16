@@ -1,0 +1,14 @@
+name: 'Resolve evaluation-time dependencies'
+description: 'Write derivations needed by evaluation-time reads before a read-only flake check.'
+
+runs:
+  using: composite
+  steps:
+    - name: Resolve evaluation-time dependencies
+      shell: bash
+      run: |
+        nix registry add nixpkgs "$(jq -r '"github:NixOS/nixpkgs/\(.nixpkgs.rev)?narHash=\(.nixpkgs.narHash | @uri)"' .tack/pins.lock.json)"
+
+        for host in $(nix eval --raw .#nixosConfigurations --apply 'cs: builtins.concatStringsSep " " (builtins.attrNames cs)'); do
+          nix eval --option allow-import-from-derivation true --raw ".#nixosConfigurations.${host}.config.system.build.toplevel.drvPath" > /dev/null
+        done

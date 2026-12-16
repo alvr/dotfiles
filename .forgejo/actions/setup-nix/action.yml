@@ -7,6 +7,17 @@ inputs:
     required: false
     default: ${{ github.token }}
 
+outputs:
+  cache-outcome:
+    description: 'Outcome of restoring the Nix cache'
+    value: ${{ steps.cache-status.outputs.outcome }}
+  cache-hit:
+    description: 'Whether the Nix cache was restored'
+    value: ${{ steps.cache-status.outputs.hit }}
+  cache-primary-key:
+    description: 'Primary key to use when saving the Nix cache'
+    value: ${{ steps.cache-status.outputs.primary-key }}
+
 runs:
   using: composite
   steps:
@@ -35,6 +46,14 @@ runs:
           ~/.cache/nix
         key: nix-${{ steps.cache-meta.outputs.nix-version }}-${{ steps.cache-meta.outputs.window }}
         restore-keys: nix-${{ steps.cache-meta.outputs.nix-version }}-
+
+    - name: Cache status
+      id: cache-status
+      shell: bash
+      run: |
+        echo "outcome=${{ steps.cache.outcome }}" >> "$GITHUB_OUTPUT"
+        echo "hit=${{ steps.cache.outputs.cache-hit }}" >> "$GITHUB_OUTPUT"
+        echo "primary-key=${{ steps.cache.outputs.cache-primary-key }}" >> "$GITHUB_OUTPUT"
 
     - name: Install Determinate Nix
       shell: bash
@@ -72,21 +91,7 @@ runs:
           echo 'EOF'
         } >> "$GITHUB_ENV"
 
-    - name: Resolve evaluation-time dependencies
+    - name: Pin nixpkgs registry
       shell: bash
       run: |
         nix registry add nixpkgs "$(jq -r '"github:NixOS/nixpkgs/\(.nixpkgs.rev)?narHash=\(.nixpkgs.narHash | @uri)"' .tack/pins.lock.json)"
-
-        for host in $(nix eval --raw .#nixosConfigurations --apply 'cs: builtins.concatStringsSep " " (builtins.attrNames cs)'); do
-          nix eval --option allow-import-from-derivation true --raw ".#nixosConfigurations.${host}.config.system.build.toplevel.drvPath" > /dev/null
-        done
-
-    - name: Save Nix cache
-      if: steps.cache.outcome == 'success' && steps.cache.outputs.cache-hit != 'true' && github.ref == 'refs/heads/main'
-      continue-on-error: true
-      uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-      with:
-        path: |
-          /nix
-          ~/.cache/nix
-        key: ${{ steps.cache.outputs.cache-primary-key }}
