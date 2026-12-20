@@ -195,6 +195,7 @@
                   "^zapfast$"
                   "^equibop$"
                   "^org.telegram.desktop$"
+                  "^com.riangle.nimbra$"
                 ];
                 default_output = "HDMI-A-1";
                 default_workspace = "Messaging";

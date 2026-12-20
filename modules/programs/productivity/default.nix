@@ -13,13 +13,13 @@
     homeManager.productivity = {
       imports = with self.modules.homeManager; [
         autofirma
-        betterbird
         bitwarden
         ghostty
         brave-browser
         mpv
         music
         nextcloud-client
+        nimbra
         obs-studio
         obsidian
         transmission

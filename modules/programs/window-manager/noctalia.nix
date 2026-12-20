@@ -45,7 +45,6 @@
               start = [
                 "bar"
                 "workspaces"
-                "mail"
               ];
 
               end = [
@@ -64,7 +63,6 @@
           widget = {
             ampere.type = "crian/ampere:bar";
             bar.type = "noctalia/umbriel-companion:bar";
-            mail.type = "mdj2812/thunderbird-companion:mail";
           };
 
           calendar = {
@@ -162,7 +160,6 @@
           plugins.enabled = [
             "barrulus/umbriel-shaders"
             "crian/ampere"
-            "mdj2812/thunderbird-companion"
             "noctalia/bitwarden"
             "noctalia/mpvpaper"
             "noctalia/screen_recorder"
@@ -174,7 +171,6 @@
 
           plugin_settings = {
             "noctalia/umbriel-companion".panel_layer = "overlay";
-            "mdj2812/thunderbird-companion".thunderbird_command = "betterbird";
           };
 
           shell = {
@@ -219,7 +215,6 @@
               ];
 
               community_ids = [
-                "betterbird"
                 "brave-origin"
                 "chromium-based"
                 "cosmic"

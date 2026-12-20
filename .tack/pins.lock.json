@@ -2,7 +2,6 @@
   "$declared": {
     "agent-skills": "github:Kyure-A/agent-skills-nix",
     "autofirma": "github:nix-community/autofirma-nix",
-    "betterbird": "github:TheAnachronism/betterbird-nix",
     "bootvine": "git+https://codeberg.org/wvhulle/bootvine",
     "chaotic": "github:chaotic-cx/nyx/nyxpkgs-unstable",
     "craftapps": "github:olafkfreund/nix-craftapps",
@@ -54,15 +53,6 @@
     "rev": "2b0ce08adeb15681061943aac32be936183731be",
     "narHash": "sha256-xZVi+/XcrNwOINKZpnx5LUDObLzY2KVPU0RgR6HGF0w=",
     "lastModified": 1796133432,
-    "public": true
-  },
-  "betterbird": {
-    "type": "github",
-    "owner": "TheAnachronism",
-    "repo": "betterbird-nix",
-    "rev": "52fa4ce7fb82b676d65c641f73eca7ec3e48b2fb",
-    "narHash": "sha256-ivXIZvoG/nxuVrzsEnHww7p0T6vcWjRfzMozdCgiFsg=",
-    "lastModified": 1796752790,
     "public": true
   },
   "bootvine": {

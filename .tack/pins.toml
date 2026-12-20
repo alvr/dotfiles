@@ -96,10 +96,6 @@ group = "desktop"
 exclude_follow = ["nixpkgs"]
 frozen = "2b0ce08adeb15681061943aac32be936183731be"
 
-[inputs.betterbird]
-url = "github:TheAnachronism/betterbird-nix"
-group = "desktop"
-
 [inputs.craftapps]
 url = "github:olafkfreund/nix-craftapps"
 group = "desktop"

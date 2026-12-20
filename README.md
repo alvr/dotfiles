@@ -35,7 +35,7 @@ flake.nix (tack pins + flake-parts)
               └── exports flake.nixosConfigurations.<host> (+ flake.deploy.nodes.<host>)
 ```
 
-The flake exposes per-system tooling for `aarch64-darwin`, `aarch64-linux`, and `x86_64-linux`; this is not a list of configured machines. Both machine outputs are NixOS on `x86_64-linux`.
+The flake exposes per-system tooling for `aarch64-darwin`, `aarch64-linux`, and `x86_64-linux`; this is not a list of configured machines. Both machine outputs are NixOS on `x86_64-linux`. Local packages are exposed through `pkgs-by-name`, which filters each system's `packages` output by `meta.platforms` while keeping unsupported packages in `legacyPackages`.
 
 ### Component relationships
 
@@ -56,7 +56,7 @@ Files such as a host's `boot.nix`, `filesystem.nix`, and `hardware.nix` contribu
 
 The `deployable` feature tags a configuration for automatic inclusion in `flake.deploy.nodes`. It derives the address and SSH settings from `dot.host` (connecting as `root` via key-only auth), with a remote-build `system` profile (`server` group) and a local-build `bootstrap` profile (`bootstrap` group). The server role asserts that a domain, SSH keys, and a static IPv4 address are configured.
 
-AI tooling shares one definition across harnesses (`modules/programs/ai/`): `mcp.nix` declares all MCP servers once via Home Manager's `programs.mcp` registry — OpenCode consumes it natively, Pi through a generated `~/.pi/agent/mcp.json`, Zed through `enableMcpIntegration` (including the hosted Kotlin documentation server, `kotlinlang`). `consts.nix` is the single flake-wide constants module, including the shared skill sources and harness plugins. `skills.nix` builds the selected `skills-*` inputs with `agent-skills-nix` and installs them under `~/.agents/skills/` for any agent that reads the shared directory; the bundle keeps each source's own nesting, so it is flattened to one symlink per skill. Plugins are consumed directly from the pinned `skills-*` inputs and installed through each agent's native declarative config: `programs.pi-coding-agent.settings.packages` in `pi.nix` and `programs.opencode.settings.plugins` in `opencode.nix`. Plugin-owned skills stay with their plugins and are excluded from the shared skill catalog.
+AI tooling shares one definition across harnesses (`modules/programs/ai/`): `mcp.nix` declares all MCP servers once via Home Manager's `programs.mcp` registry — hosted docs (`astro`, `deepwiki`, `kotlinlang`), local `nixos`, `filesystem`, `markitdown`, `graphify`, `git`, `github`, and `fetch` — and OpenCode consumes it natively, Pi through a generated `~/.pi/agent/mcp.json`, and Zed through `enableMcpIntegration`. `consts.nix` is the single flake-wide constants module, including the shared skill sources and harness plugins. `skills.nix` builds the selected `skills-*` inputs with `agent-skills-nix` and installs them under `~/.agents/skills/` for any agent that reads the shared directory; the bundle keeps each source's own nesting, so it is flattened to one symlink per skill. The Graphify skill is taken from `pkgs.graphify.src`, while Graphify itself is installed by `graphify.nix`, its OpenCode plugin by `opencode.nix`, and its Pi extension by `pi.nix`. Plugins are consumed directly from the pinned `skills-*` inputs and installed through each agent's native declarative config: `programs.pi-coding-agent.settings.packages` in `pi.nix` and `programs.opencode.settings.plugins` in `opencode.nix`. Plugin-owned skills stay with their plugins and are excluded from the shared skill catalog.
 
 ## Hosts
 
@@ -72,7 +72,7 @@ Both active hosts run `x86_64-linux`. `nix-darwin` module scaffolding exists acr
 Defined in `modules/hosts/nixos/apeiron/` (`default.nix`, `configuration.nix`, `disko-config.nix`, `filesystem.nix`, `boot.nix`, `hardware.nix`, `jellyfin-apeiron.nix`).
 
 - **Inherited from `server` role (`modules/roles/server/`)**:
-  - **NixOS**: `base`, `bootvine`, `deployable`, `fail2ban`, `impermanence`, `nextdns`, `openssh`, `sops`, `cli`, plus unattended `auto-upgrade`, `activation`, and `upgrade-notify` units
+  - **NixOS**: `base`, `bootvine`, `deployable`, `fail2ban`, `impermanence`, `nextdns`, `openssh`, `sops`, `cli`, plus unattended `auto-upgrade` (reboot allowed in the 03:00–05:00 window), `activation`, and `upgrade-notify` units
   - **Home Manager**: `base`, `impermanence`, `sops`, `cli`, `direnv`, `git`
 - **Theming**: none — servers are reached over SSH, so `stylix` is not imported and the CLI programs keep their default palettes (`btop`/`fzf`/`fish`/`starship`/`lazygit` follow the terminal's ANSI colors).
 - **Host-specific features**: `podman`, `wifi`
@@ -101,6 +101,7 @@ Defined in `modules/hosts/nixos/leviathan/` (`default.nix`, `configuration.nix`,
 - **NextDNS CA**: the pinned NextDNS root CA from `packages/nextdns-ca.nix` is trusted only by desktop browsers (Brave via `CACertificates`, Zen via Firefox `Certificates.Install`); servers and non-browser clients keep the stock CA set.
 - **Theming**: Noctalia drives desktop theming by default, while `theming` wires Stylix (`autoEnable = false`) to style targets without Noctalia templates or with Home Manager-managed configs (`limine`, `starship`, `lazygit`, `jjui`, `mpv`, `ncspot`), and pushes the Stylix fonts into fontconfig, GTK and `kdeglobals`.
 - **Credentials**: `oo7` provides a PAM-unlocked `org.freedesktop.secrets` keyring (`login` and `greetd`) for `bitwarden-desktop`, Noctalia, and `gitFull` (`libsecret`), while `rbw` (using `pinentry-qt`) and `bitwarden-desktop` authenticate to `https://vault.alvr.dev` over OIDC SSO (`SSO_ONLY = true`).
+- **Mail**: Nimbra (`packages/nimbra.nix`) replaces Betterbird. It packages the official release binaries (AppImage on Linux, DMG on macOS), defaults `mailto:`, `nimbra:` and `message/rfc822` (`.eml`) to Nimbra, and removes Noctalia's Thunderbird companion widget/theme entry. Umbriel places `com.riangle.nimbra` on the Messaging workspace.
 - **Storage & deployment**: dual-NVMe — Btrfs subvolumes on the system disk and ext4 `/mnt/Juegos` on the games disk — root/home Snapper snapshots, monthly Btrfs scrubbing, and additional ext4 data mounts. Rebuilt locally with `just apply`; no deploy-rs node is configured.
 - **Hardware**: AMD CPU and NVIDIA open driver (`nvidia_cachyos`); the VM variant removes the NVIDIA driver.
 - **Enabled program categories (`modules/programs/`, combined system/user inventory)**:
@@ -108,7 +109,7 @@ Defined in `modules/hosts/nixos/leviathan/` (`default.nix`, `configuration.nix`,
   - **CLI (`cli`)**: `fish`, `starship`, `yazi`, `zoxide`, `fzf`, `ripgrep`, `fd`, `eza`, `bat`, `delta`, `btop`
   - **Development (`development`)**: `git`, `jujutsu`, `gh`, `direnv`, `nvchad`, `zed`, `vscodium`, `jetbrains-toolbox`, `jadx`, `android-studio`
   - **AI (`ai`)**: `opencode` (system + HM), `pi` and `herdr`, plus the shared `ai-mcp`/`ai-skills` Home Manager modules
-  - **Productivity (`productivity`)**: `ghostty`, `zen-browser`, `brave-browser`, `obsidian`, `bitwarden`, `betterbird`, `mpv`, `music`, `transmission`, `nextcloud-client`, `obs-studio`, `x-craft`, `autofirma`
+  - **Productivity (`productivity`)**: `ghostty`, `zen-browser`, `brave-browser`, `obsidian`, `bitwarden`, `nimbra`, `mpv`, `music`, `transmission`, `nextcloud-client`, `obs-studio`, `x-craft`, `autofirma`
   - **Gaming (`gaming`)**: `steam`, `gaming-clients`, `wine` (WoW64, Wayland), `amethyst`, `azahar`, `ryubing`, `hytale`, `coolercontrol`, `goverlay`, `openrgb` (`archisteamfarm` is host-specific to `leviathan`, not part of the category)
   - **Messaging (`messaging`)**: `equibop` (Discord client), `telegram`, `whatsapp`
   - **Hardware (`hardware`)**: `fwupd`, `openlogi`
@@ -160,8 +161,8 @@ Defined in `modules/hosts/nixos/leviathan/` (`default.nix`, `configuration.nix`,
 │   │   ├── productivity/
 │   │   └── security/
 │   └── tools/           # disko, pkgs-by-name, schemas, treefmt
-│       └── shells/      # dev-nix development shell
-├── packages/            # pkgs-by-name input: local packages (audio-sink-cycle, nextdns-ca)
+│       └── shells/      # dev-nix and dev-android development shells
+├── packages/            # pkgs-by-name input: local packages (audio-sink-cycle, caupain, graphify-mcp, graphify-opencode-plugin, nextdns-ca, nimbra)
 ├── secrets/             # sops-encrypted secrets (tack `fetch` pin)
 │   ├── apeiron/
 │   │   └── services/    # service-specific encrypted files
@@ -181,11 +182,17 @@ Defined in `modules/hosts/nixos/leviathan/` (`default.nix`, `configuration.nix`,
 - An age private key that can decrypt `secrets/` (for switching or deploying)
 - [direnv](https://direnv.net/) (optional, but the repo ships an `.envrc`)
 
-The dev shell provides `just`, `sops`, `statix`, `deploy-rs`, `tack`, and the formatting hooks:
+The dev shell (`dev-nix`) provides `just`, `sops`, `statix`, `deploy-rs`, `tack`, and the formatting hooks:
 
 ```sh
 direnv allow          # or: nix develop .#dev-nix
 just --list
+```
+
+The `dev-android` shell provides the Android SDK and build tools, Gradle 9, Kotlin, Zulu JDK 25, and Caupain:
+
+```sh
+nix develop .#dev-android
 ```
 
 ## Usage
