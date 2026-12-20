@@ -34,6 +34,9 @@
             env.CONTEXT7_API_KEY.file = config.sops.secrets."tokens/context7".path;
           };
 
+          # Document conversion
+          markitdown.command = lib.getExe pkgs.markitdown-mcp;
+
           # Knowledge graph
           graphify.command = "${pkgs.graphify-mcp}/bin/graphify-mcp";
 
