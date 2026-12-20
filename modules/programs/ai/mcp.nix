@@ -34,18 +34,21 @@
             env.CONTEXT7_API_KEY.file = config.sops.secrets."tokens/context7".path;
           };
 
+          # Knowledge graph
+          graphify.command = "${pkgs.graphify-mcp}/bin/graphify-mcp";
+
+          # Local files
+          filesystem = {
+            command = lib.getExe pkgs.mcp-server-filesystem;
+            args = [ config.xdg.userDirs.projects ];
+          };
+
           # Repositories
           git.command = lib.getExe pkgs.mcp-server-git;
           github = {
             command = lib.getExe pkgs.github-mcp-server;
             args = [ "stdio" ];
             env.GITHUB_PERSONAL_ACCESS_TOKEN.file = config.sops.secrets."tokens/github".path;
-          };
-
-          # Local files
-          filesystem = {
-            command = lib.getExe pkgs.mcp-server-filesystem;
-            args = [ config.xdg.userDirs.projects ];
           };
 
           # Web

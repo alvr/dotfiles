@@ -20,6 +20,9 @@
         };
       };
 
+      home.file."${config.programs.pi-coding-agent.configDir}/extensions/graphify.ts".source =
+        "${pkgs.graphify.src}/graphify/pi/index.ts";
+
       home.file."${config.programs.pi-coding-agent.configDir}/mcp.json" =
         lib.mkIf (config.programs.mcp.enable && config.programs.mcp.servers != { })
           {

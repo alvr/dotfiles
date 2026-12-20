@@ -14,5 +14,8 @@
         mode = "system";
       };
     };
+
+    xdg.configFile."opencode/plugins/graphify.js".source =
+      "${pkgs.graphify-opencode-plugin}/graphify.js";
   };
 }

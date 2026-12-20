@@ -32,19 +32,26 @@
       programs.agent-skills = {
         enable = true;
 
-        sources = lib.listToAttrs (
-          map (
-            name:
-            let
-              source = inputs."skills-${name}";
-            in
-            lib.nameValuePair name {
-              path = source;
-              subdir = if builtins.pathExists "${source}/skills" then "skills" else ".";
-              idPrefix = name;
-            }
-          ) self.consts.ai.skills
-        );
+        sources =
+          lib.listToAttrs (
+            map (
+              name:
+              let
+                source = inputs."skills-${name}";
+              in
+              lib.nameValuePair name {
+                path = source;
+                subdir = if builtins.pathExists "${source}/skills" then "skills" else ".";
+                idPrefix = name;
+              }
+            ) self.consts.ai.skills
+          )
+          // {
+            graphify = {
+              path = pkgs.graphify.src;
+              subdir = "skills";
+            };
+          };
 
         skills.enableAll = true;
 
