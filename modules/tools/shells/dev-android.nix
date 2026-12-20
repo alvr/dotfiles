@@ -29,7 +29,7 @@
             (with pkgs; [
               androidSdk
               androidEnv.platform-tools
-              caupain
+              config.packages.caupain
               gradle_9
               kotlin
               zulu25

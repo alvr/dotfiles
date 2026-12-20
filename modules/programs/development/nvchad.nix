@@ -16,6 +16,11 @@
       extraPlugins = ''
         return {
           { "wakatime/vim-wakatime" },
+          {
+            "OXY2DEV/markview.nvim",
+            ft = "markdown",
+            dependencies = { "nvim-treesitter/nvim-treesitter" },
+          },
         }
       '';
     };
