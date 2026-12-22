@@ -52,13 +52,16 @@ runs:
       shell: bash
       run: |
         echo "outcome=${{ steps.cache.outcome }}" >> "$GITHUB_OUTPUT"
-        echo "hit=${{ steps.cache.outputs.cache-hit }}" >> "$GITHUB_OUTPUT"
-        echo "primary-key=${{ steps.cache.outputs.cache-primary-key }}" >> "$GITHUB_OUTPUT"
+        echo "hit=${STEPS_CACHE_OUTPUTS_CACHE_HIT}" >> "$GITHUB_OUTPUT"
+        echo "primary-key=${STEPS_CACHE_OUTPUTS_CACHE_PRIMARY_KEY}" >> "$GITHUB_OUTPUT"
+      env:
+        STEPS_CACHE_OUTPUTS_CACHE_HIT: ${{ steps.cache.outputs.cache-hit }}
+        STEPS_CACHE_OUTPUTS_CACHE_PRIMARY_KEY: ${{ steps.cache.outputs.cache-primary-key }}
 
     - name: Install Determinate Nix
       shell: bash
       run: |
-        version=${{ steps.cache-meta.outputs.nix-version }}
+        version=${STEPS_CACHE_META_OUTPUTS_NIX_VERSION}
 
         if /nix/var/nix/profiles/default/bin/nix --version 2>/dev/null | grep -qF "(Determinate Nix ${version})"; then
           exit 0
@@ -72,6 +75,8 @@ runs:
         curl --proto '=https' --tlsv1.2 -sSfL "https://install.determinate.systems/nix/tag/v${version}" -o /tmp/nix-install
         sh /tmp/nix-install install linux --determinate --init none --no-confirm \
           --extra-conf "trusted-users = root ${USER:-runner}"
+      env:
+        STEPS_CACHE_META_OUTPUTS_NIX_VERSION: ${{ steps.cache-meta.outputs.nix-version }}
 
     - name: Configure Nix
       shell: bash
