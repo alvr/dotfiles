@@ -30,6 +30,7 @@
     "skills-mattpocock": "github:mattpocock/skills",
     "skills-ponytail": "github:DietrichGebert/ponytail",
     "skills-superpowers": "github:obra/superpowers",
+    "skills-unslop": "github:heydamir/unslop",
     "sops-nix": "github:Mic92/sops-nix",
     "stylix": "github:nix-community/stylix",
     "systems": "github:nix-systems/default",
@@ -315,6 +316,19 @@
     "archive": {
       "hash": "sha256-tFyfyV3O4/G7rWsQLKzDROdeAZqtOO0UUpExk6nOLNc=",
       "outHash": "sha256-VX6AqyFqjtQm5WXUtqno43yoi5zboGop99T50m+mt9o="
+    },
+    "public": true
+  },
+  "skills-unslop": {
+    "type": "github",
+    "owner": "heydamir",
+    "repo": "unslop",
+    "rev": "86c7e48a902b3ebab404a79489efdf16ae068773",
+    "narHash": "sha256-QXzzfgelQU/rDVDEPJfwhVTEQwwLCs/Bdc04Tjfe3Sk=",
+    "lastModified": 1798304976,
+    "archive": {
+      "hash": "sha256-IZtGAL8MzNilPEg1O2KWG3S9aYOGGjSNAF4P8pGMg8A=",
+      "outHash": "sha256-Yx7ybCH0LMJOJ8f7NhF9NjGVWx0hoMwPWdYJDxDqYmw="
     },
     "public": true
   },

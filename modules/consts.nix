@@ -6,6 +6,7 @@
         "caveman"
         "kotlin"
         "mattpocock"
+        "unslop"
       ];
 
       plugins = [

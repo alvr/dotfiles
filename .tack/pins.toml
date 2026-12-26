@@ -171,6 +171,11 @@ url = "github:obra/superpowers"
 group = "ai"
 type = "fetch"
 
+[inputs.skills-unslop]
+url = "github:heydamir/unslop"
+group = "ai"
+type = "fetch"
+
 # server: only the deployment path uses it.
 [inputs.deploy-rs]
 url = "github:serokell/deploy-rs"
