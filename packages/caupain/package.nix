@@ -50,6 +50,8 @@ let
     };
   };
 
+  passthru.updateScript = ./update.sh;
+
   meta = {
     description = "CLI tool to keep Gradle version catalogs up to date";
     homepage = "https://github.com/deezer/caupain";
@@ -64,6 +66,7 @@ stdenvNoCC.mkDerivation {
     pname
     version
     src
+    passthru
     meta
     ;
   sourceRoot = ".";

@@ -34,7 +34,7 @@ let
     };
   };
   artifact = artifacts.${system} or (throw "nimbra: unsupported system ${system}");
-  passthru.updateScript = ./update-nimbra.sh;
+  passthru.updateScript = ./update.sh;
   src = fetchurl {
     url = "${base}/${artifact.file}";
     inherit (artifact) hash;
@@ -57,6 +57,7 @@ if stdenv.hostPlatform.isDarwin then
       pname
       version
       src
+      passthru
       meta
       ;
     sourceRoot = "Nimbra.app";
@@ -105,6 +106,7 @@ else
       pname
       version
       contents
+      passthru
       meta
       ;
 

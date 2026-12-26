@@ -10,4 +10,7 @@ graphify.overridePythonAttrs (old: {
       mcp
       starlette
     ]);
+  passthru = (old.passthru or { }) // {
+    updateScript = null;
+  };
 })
