@@ -14,7 +14,7 @@
 }:
 let
   pname = "nimbra";
-  version = "0.1.85";
+  version = "0.1.87";
   system = stdenv.hostPlatform.system;
   base = "https://github.com/nimbra-mail/desktop/releases/download/v${version}";
 
@@ -22,15 +22,15 @@ let
   artifacts = {
     "x86_64-linux" = {
       file = "nimbra-${version}-linux-x86_64.AppImage";
-      hash = "sha256-E2bKiKRgJxM3IcUqfmVgHI6Nb/69bzdsVcX7MnVO++A=";
+      hash = "sha256-MKz6x3a//UOL/cIs3wd3QMdggrON5PWbp5ZCyb0QLZA=";
     };
     "aarch64-linux" = {
       file = "nimbra-${version}-linux-aarch64.AppImage";
-      hash = "sha256-PzAv2ExSWynk/pKZRzhTyWux/JKlhVs+wg3ng/ol3tA=";
+      hash = "sha256-0ehWSrq9A0EGlwWbap8orvb0ohadE3SgS/q35FUSSoo=";
     };
     "aarch64-darwin" = {
       file = "Nimbra-${version}.dmg";
-      hash = "sha256-AHoG1j4w8uzhaEerT8oRIXr8f5THjFUEUg+O3zr73MA=";
+      hash = "sha256-1dcMX5rT5cK21DgnGm3KSEv5iq7w8JkQVB8ozd+p8+Y=";
     };
   };
   artifact = artifacts.${system} or (throw "nimbra: unsupported system ${system}");

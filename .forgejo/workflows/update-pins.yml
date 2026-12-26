@@ -51,12 +51,12 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GH_TOKEN }}
         run: |
-          system="$(nix eval --raw --impure --expr builtins.currentSystem)"
-          while IFS= read -r package; do
-            if ! nix run nixpkgs#nix-update -- --flake --version skip --use-update-script "$package"; then
-              echo "warning: failed to update ${package}" >&2
+          for script in packages/*/update.sh; do
+            [[ -e "$script" ]] || continue
+            if ! "$script"; then
+              echo "warning: failed to update ${script}" >&2
             fi
-          done < <(nix eval --json ".#packages.${system}" --apply 'pkgs: builtins.filter (name: (pkgs.${name}.passthru.updateScript or null) != null) (builtins.attrNames pkgs)' | jq -r '.[]')
+          done
 
       - name: Resolve evaluation-time dependencies
         uses: ./.forgejo/actions/resolve-eval-inputs

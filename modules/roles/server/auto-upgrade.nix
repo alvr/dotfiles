@@ -4,7 +4,7 @@
       enable = true;
       allowReboot = true;
       dates = "03:00";
-      flake = "git+https://codeberg.org/alvr/dotfiles.git";
+      flake = "github:alvr/dotfiles";
       flags = [ "--commit-lock-file" ];
       rebootWindow.lower = "03:00";
       rebootWindow.upper = "05:00";

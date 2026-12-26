@@ -79,6 +79,18 @@ repair:
 up group='':
     tack update {{group}}
 
+[doc('Update local packages in packages/ by running their update scripts')]
+[group('nix')]
+up-pkgs:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    for script in packages/*/update.sh; do
+      [[ -e "$script" ]] || continue
+      if ! "$script"; then
+        echo "warning: failed to update $script" >&2
+      fi
+    done
+
 [doc('Show pinned inputs, revisions and follows (all, or one tack group)')]
 [group('nix')]
 pins group='':
