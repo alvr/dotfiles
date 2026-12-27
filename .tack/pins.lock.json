@@ -7,10 +7,11 @@
     "craftapps": "github:olafkfreund/nix-craftapps",
     "deploy-rs": "github:serokell/deploy-rs",
     "determinate": "github:DeterminateSystems/determinate",
-    "devshell": "github:numtide/devshell",
+    "devenv": "github:cachix/devenv",
     "disko": "github:nix-community/disko",
     "flake-parts": "github:hercules-ci/flake-parts",
     "flake-schemas": "https://flakehub.com/f/DeterminateSystems/flake-schemas/0",
+    "git-hooks": "github:cachix/git-hooks.nix",
     "home-manager": "github:nix-community/home-manager",
     "hytale-launcher": "github:JPyke3/hytale-launcher-nix",
     "impermanence": "github:nix-community/impermanence",
@@ -104,13 +105,14 @@
     "tag": "v3.26.0",
     "version": "3.26.0"
   },
-  "devshell": {
+  "devenv": {
     "type": "github",
-    "owner": "numtide",
-    "repo": "devshell",
-    "rev": "9e29c63dde99a2d80c94b3d024c9768c01544558",
-    "narHash": "sha256-oN9JrhRfHa7MUTdUq+11dHn7u0Z4WfEA4mhzBq0/zoQ=",
-    "lastModified": 1791918082
+    "owner": "cachix",
+    "repo": "devenv",
+    "rev": "2653c61e7f4e8075956c8f01af3bb7ccb76d61e7",
+    "narHash": "sha256-lgRN3MG42RfWIN8n/NxI+rARKRWqgic3OIu213CmaJA=",
+    "lastModified": 1798168838,
+    "public": true
   },
   "disko": {
     "type": "github",
@@ -135,6 +137,15 @@
     "url": "https://api.flakehub.com/f/pinned/DeterminateSystems/flake-schemas/0.5.0/019e83cf-9af3-78b1-ac5b-70e68ad1efe1/source.tar.gz?rev=6cc9bd98891b1fc6bb2b8cb3277df8bc72799ca6&revCount=149",
     "narHash": "sha256-HiRPtA0spK+Dkgbhz/1zW9glXxNVB+L4Rj2VYmdawb8=",
     "lastModified": 1780327882
+  },
+  "git-hooks": {
+    "type": "github",
+    "owner": "cachix",
+    "repo": "git-hooks.nix",
+    "rev": "98ad280009bf252197b1ea9f47830b1792c48659",
+    "narHash": "sha256-qcyNjaO/v0malsq7dh6Q8xyRVg1Q5GuRKPokD8iQVCM=",
+    "lastModified": 1796777749,
+    "public": true
   },
   "home-manager": {
     "type": "github",

@@ -22,8 +22,12 @@ fetch_mode = "eval"
 url = "github:NixOS/nixpkgs/nixos-unstable"
 group = "core"
 
-[inputs.devshell]
-url = "github:numtide/devshell"
+[inputs.devenv]
+url = "github:cachix/devenv"
+group = "core"
+
+[inputs.git-hooks]
+url = "github:cachix/git-hooks.nix"
 group = "core"
 
 [inputs.flake-parts]

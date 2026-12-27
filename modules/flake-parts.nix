@@ -1,7 +1,7 @@
 { inputs, ... }:
 {
   imports = [
-    inputs.devshell.flakeModule
+    inputs.devenv.flakeModule
     inputs.flake-parts.flakeModules.modules
     inputs.home-manager.flakeModules.home-manager
   ];
@@ -17,5 +17,7 @@
       inherit system;
       config.allowUnfree = true;
     };
+
+    devenv.modules = [ ./tools/shells/_devenv-common.nix ];
   };
 }

@@ -157,7 +157,7 @@ Defined in `modules/hosts/nixos/leviathan/` (`default.nix`, `configuration.nix`,
 │   │   ├── productivity/
 │   │   └── security/
 │   └── tools/           # disko, pkgs-by-name, schemas, treefmt
-│       └── shells/      # dev-nix and dev-android development shells
+│       └── shells/      # dev-nix, dev-android, dev-rust, dev-python and dev-js shells
 ├── packages/            # pkgs-by-name input: local packages (audio-sink-cycle, caupain, graphify-mcp, graphify-opencode-plugin, nextdns-ca, nimbra)
 ├── secrets/             # sops-encrypted secrets (tack `fetch` pin)
 │   ├── apeiron/
@@ -178,22 +178,32 @@ Defined in `modules/hosts/nixos/leviathan/` (`default.nix`, `configuration.nix`,
 - An age private key that can decrypt `secrets/` (for switching or deploying)
 - [direnv](https://direnv.net/) (optional; `.envrc` provided)
 
-The dev shell (`dev-nix`) provides `just`, `sops`, `statix`, `deploy-rs`, `tack`, and the formatting hooks:
+The repository provides five independent devenv shells:
+
+| Shell | Provides |
+| --- | --- |
+| `dev-nix` | `just`, `sops`, `statix`, `deploy-rs`, `tack`, `nixd` LSP, and `deadnix`/`flake-checker`/`nixfmt`/`statix` git hooks |
+| `dev-android` | Android SDK/build tools, Android emulator and API 37.2 `google_apis_ps16k` x86_64 system image, Gradle 9, Kotlin, Zulu JDK 25, Caupain, Java/Kotlin LSPs |
+| `dev-rust` | Rust (`rustc`, `cargo`, `clippy`, `rustfmt`, `rust-analyzer`) |
+| `dev-python` | Python 3, `uv`, pyright |
+| `dev-js` | JavaScript/TypeScript with `bun`, `tsc`, the TypeScript language server, `oxfmt`, and `oxlint` |
 
 ```sh
 direnv allow          # or: nix develop .#dev-nix
-just --list
+nix develop .#dev-android
+nix develop .#dev-rust
+nix develop .#dev-python
+nix develop .#dev-js
 ```
 
-The `dev-android` shell provides the Android SDK and build tools, Gradle 9, Kotlin, Zulu JDK 25, and Caupain:
+AVDs for `dev-android` are created manually under `~/.android/avd`:
 
 ```sh
-nix develop .#dev-android
+avdmanager create avd -n pixel_10_pro_xl -k "system-images;android-37.2;google_apis_ps16k;x86_64" -d pixel_10_pro_xl
+avdmanager create avd -n pixel_10_pro_fold -k "system-images;android-37.2;google_apis_ps16k;x86_64" -d pixel_10_pro_fold
 ```
 
 ## Usage
-
-Recipe signatures below preserve the arguments and defaults from `.justfile`; descriptions reproduce its `[doc(...)]` text (including template placeholders). `default` has no annotation.
 
 | Command | Description |
 | --- | --- |
@@ -281,8 +291,8 @@ nix flake check --no-build
 statix check
 ```
 
-The dev shell installs a pre-commit hook with [prek](https://github.com/j178/prek) that runs the same three checks. Flake checks include evaluation of both machine configurations on every declared development platform (`modules/hosts/checks.nix`), deploy-rs checks, and (on `x86_64-linux`) installer-script verification and an assertion that VM variants disable auto-upgrades. `--no-build` evaluates checks without executing their build-time tests; use `nix flake check` on a suitable Linux builder to run them.
+The `dev-nix` shell installs a [prek](https://github.com/j178/prek) pre-commit hook with the `deadnix`, `flake-checker`, `nixfmt`, and `statix` hooks. Flake checks evaluate both machine configurations on every declared development platform (`modules/hosts/checks.nix`), run deploy-rs checks, and (on `x86_64-linux`) verify the installer script and assert that VM variants disable auto-upgrades. `--no-build` skips build-time tests; run `nix flake check` on a Linux builder for those.
 
-VM variants disable disko and auto-upgrades, use the standard kernel, and default to 4 GiB RAM and an 8 GiB disk. They use the user alias as the initial login password; treat them as test environments.
+VM variants disable disko and auto-upgrades, use the standard kernel, default to 4 GiB RAM and an 8 GiB disk, and use the user alias as the initial login password.
 
-Flake inputs are updated by `.forgejo/workflows/update-pins.yml` at 01:00 Europe/Madrid on days matching `*/3` of each month (`0 1 */3 * *`), or manually with `just up`. Both `.forgejo/workflows/pr-checks.yml` and `update-pins.yml` cache `/nix` and pre-resolve evaluation-time IFD dependencies with `allow-import-from-derivation true` before running `nix flake check --no-build`.
+`.forgejo/workflows/update-pins.yml` updates flake inputs at 01:00 Europe/Madrid on `*/3` of each month (`0 1 */3 * *`), or manually with `just up`; local packages in `packages/` update via `packages/<name>/update.sh` with `just up-pkgs` or the same workflow. Both `.forgejo/workflows/pr-checks.yml` and `update-pins.yml` cache `/nix` and pre-resolve evaluation-time IFD dependencies with `allow-import-from-derivation true` before `nix flake check --no-build`.
