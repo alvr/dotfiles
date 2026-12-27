@@ -1,45 +1,47 @@
 {
   perSystem =
-    {
-      lib,
-      pkgs,
-      ...
-    }:
+    { lib, pkgs, ... }:
     let
       currentUser = "$(${lib.getExe' pkgs.coreutils "id"} -un)";
-      tackWithToken = pkgs.writeShellScriptBin "tack" ''
-        set +x
-
-        GITHUB_TOKEN="$(${lib.getExe pkgs.sops} -d --extract '["tokens"]["github"]' \
-          "$PRJ_ROOT/secrets/users/${currentUser}/tokens.yaml")" || exit 1
-        export GITHUB_TOKEN
-        exec ${lib.getExe pkgs.tack} "$@"
-      '';
     in
     {
-      devshells.dev-nix.devshell = {
+      devenv.shells.dev-nix = {
         name = "dev-nix";
 
-        packages =
-          (with pkgs; [
-            deploy-rs
-            git
-            just
-            nil
-            nixd
-            prek
-            sops
-            statix
-          ])
-          ++ [ tackWithToken ];
+        languages.nix = {
+          enable = true;
+          lsp.enable = true;
+        };
 
-        startup.prek.text = ''
-          prek install -f --hook-type pre-commit
-        '';
+        git-hooks.package = pkgs.prek;
 
-        startup.tack.text = ''
-          source <(COMPLETE=bash ${lib.getExe pkgs.tack})
-        '';
+        git-hooks.hooks = {
+          deadnix.enable = true;
+          flake-checker.enable = true;
+          nixfmt.enable = true;
+          statix.enable = true;
+        };
+
+        scripts.tack = {
+          description = "Run tack with a decrypted GitHub token";
+          exec = ''
+            set +x
+
+            # Resolve the repo from git so pure eval's relative DEVENV_ROOT does not matter.
+            root="$(${lib.getExe pkgs.git} -C "$PWD" rev-parse --show-toplevel 2>/dev/null || echo "$DEVENV_ROOT")"
+            GITHUB_TOKEN="$(${lib.getExe pkgs.sops} -d --extract '["tokens"]["github"]' \
+              "$root/secrets/users/${currentUser}/tokens.yaml")" || exit 1
+            export GITHUB_TOKEN
+            exec ${lib.getExe pkgs.tack} "$@"
+          '';
+        };
+
+        packages = with pkgs; [
+          deploy-rs
+          git
+          just
+          sops
+        ];
       };
     };
 }
