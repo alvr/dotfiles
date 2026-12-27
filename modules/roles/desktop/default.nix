@@ -21,7 +21,6 @@ in
     nixos.desktop = { config, pkgs, ... }: {
       imports = pick nixos (
         [
-          "android-studio"
           "base"
           "audio"
           "bluetooth"
